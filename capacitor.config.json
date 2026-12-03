@@ -1,0 +1,20 @@
+{
+  "appId": "com.berbertaha.app",
+  "appName": "Berber Taha",
+  "webDir": "www",
+  "backgroundColor": "#060a07",
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "style": "DARK",
+      "initialViewportFitValueHint": "cover"
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_notify",
+      "iconColor": "#3DDC84"
+    },
+    "PushNotifications": {
+      "presentationOptions": ["badge", "sound", "alert"]
+    }
+  }
+}
