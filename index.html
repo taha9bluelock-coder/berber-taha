@@ -1894,11 +1894,41 @@ const IS_NATIVE = !!(window.Capacitor && typeof window.Capacitor.isNativePlatfor
 const APP_CONFIG = {
   // رابط موقعك على Netlify بدون / في النهاية، مثال: 'https://my-site.netlify.app'
   // مطلوب داخل التطبيق فقط ليصل إلى دالة الإشعارات /.netlify/functions/notify
-  API_BASE:   '',
+  API_BASE:   'https://benyahiatahallhihaqa.netlify.app',
   // رابط الموقع العام (يُستعمل في QR ونسخ الرابط داخل التطبيق)
-  PUBLIC_URL: ''
+  PUBLIC_URL: 'https://benyahiatahallhihaqa.netlify.app/'
 };
 function apiUrl(path) { return (IS_NATIVE ? APP_CONFIG.API_BASE : '') + path; }
+// وضع الشاشة الكاملة داخل التطبيق: إخفاء شريط الحالة وشريط التنقل (يظهران مؤقتاً عند السحب من الحافة)
+function hideSystemBars() {
+  try {
+    var SB = window.Capacitor.Plugins && window.Capacitor.Plugins.SystemBars;
+    if (SB && SB.hide) SB.hide({});
+  } catch(e) {}
+}
+if (IS_NATIVE) {
+  hideSystemBars();
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) hideSystemBars(); });
+  window.addEventListener('focus', hideSystemBars);
+}
+// إرسال طلب الإشعار: داخل التطبيق عبر طلب أصلي (لا يحتاج CORS)، وعلى الموقع عبر fetch كالعادة
+function _fetchNotify(url, payload) {
+  return fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  }).then(function(r){ return r.json(); });
+}
+function postNotify(payload) {
+  var url = apiUrl('/.netlify/functions/notify');
+  var CH = IS_NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp;
+  if (CH && CH.post) {
+    return CH.post({ url: url, headers: { 'Content-Type': 'application/json' }, data: payload })
+      .then(function(r){ return (typeof r.data === 'string') ? JSON.parse(r.data) : r.data; })
+      .catch(function(){ return _fetchNotify(url, payload); });
+  }
+  return _fetchNotify(url, payload);
+}
 function publicUrl()  { return (IS_NATIVE && APP_CONFIG.PUBLIC_URL) ? APP_CONFIG.PUBLIC_URL : location.href.split('?')[0]; }
 
 async function sha256(msg) {
@@ -2275,11 +2305,7 @@ function sendPushForPerson(key, name) {
     var tokens = Object.values(data).map(function(s){ return s.token; }).filter(Boolean);
     if (!tokens.length) return;
 
-    fetch(apiUrl('/.netlify/functions/notify'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ type: 'turn', name: name, tokens: tokens })
-    }).then(function(r){ return r.json(); })
+    postNotify({ type: 'turn', name: name, tokens: tokens })
       .then(function(r){ console.log('Push sent:', r); })
       .catch(function(e){ console.warn('Push error:', e); });
 
@@ -2514,11 +2540,7 @@ async function _requireNotifPermission(callback) {
 
 // ── إرسال Push عبر Netlify Function ──
 function _sendPush(payload) {
-  fetch(apiUrl('/.netlify/functions/notify'), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
-  }).then(function(r){ return r.json(); })
+  postNotify(payload)
     .then(function(r){ console.log('Push sent:', r); })
     .catch(function(e){ console.warn('Push error:', e); });
 }

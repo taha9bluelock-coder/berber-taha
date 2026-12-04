@@ -108,6 +108,16 @@ if "windowSplashScreenBackground" not in s:
     s = s.replace(old, old + '\n        <item name="windowSplashScreenBackground">@color/splash_background</item>')
     open(sp, "w").write(s)
 
+# full-screen: draw under the camera cut-out + dark window background (no white flashes)
+if "windowLayoutInDisplayCutoutMode" not in open(sp).read():
+    s = open(sp).read()
+    old = '<item name="android:background">@null</item>'
+    assert s.count(old) == 1, "NoActionBar style line not found"
+    s = s.replace(old, old + """
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+        <item name="android:windowBackground">@color/splash_background</item>""")
+    open(sp, "w").write(s)
+
 # Firebase push config (optional)
 if os.path.exists("google-services.json"):
     shutil.copy("google-services.json", "android/app/google-services.json")
