@@ -1,13 +1,79 @@
 """Runs in CI right after `npx cap add android`:
-generates the app icon / splash / notification icon, patches the manifest and styles,
-and copies google-services.json (if you added it) into the Android project."""
+builds the app icon / splash from mascot.png, makes the notification icon, patches the manifest and
+styles (full screen, camera cut-out), and copies google-services.json (if you added it)."""
 import glob, math, os, shutil
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 RES = "android/app/src/main/res"
-BG, EM, WHT = (8, 12, 9, 255), (61, 220, 132, 255), (255, 255, 255, 255)
-S = 2000
-K = S / 1000.0
+BG_DARK = (8, 12, 9, 255)
+GLOW = (61, 220, 132)
+MASCOT = Image.open("mascot.png").convert("RGBA")
+
+
+def gradient_bg(size):
+    """Dark-green radial background like the app's header."""
+    g = Image.radial_gradient("L").resize((size, size), Image.BICUBIC)   # 0 centre -> 255 edge
+    inner = Image.new("RGBA", (size, size), (26, 112, 62, 255))
+    outer = Image.new("RGBA", (size, size), (6, 34, 19, 255))
+    return Image.composite(outer, inner, g)
+
+
+def mascot_layer(size, h_ratio, glow=True):
+    """Transparent size x size canvas with the mascot centred (height = size*h_ratio) and a soft green glow."""
+    h = max(1, round(size * h_ratio))
+    w = max(1, round(MASCOT.width * h / MASCOT.height))
+    m = MASCOT.resize((w, h), Image.LANCZOS)
+    out = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    pos = ((size - w) // 2, (size - h) // 2)
+    if glow:
+        a = Image.new("L", (size, size), 0)
+        a.paste(m.split()[3], pos)
+        a = a.filter(ImageFilter.GaussianBlur(max(1, size * 0.02)))
+        a = a.point(lambda v: int(v * 0.7))
+        out.paste(Image.new("RGBA", (size, size), GLOW + (255,)), (0, 0), a)
+    out.alpha_composite(m, pos)
+    return out
+
+
+def icon_square(size, h_ratio, radius=0.22):
+    big = size * 4
+    base = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+    mask = Image.new("L", (big, big), 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, big - 1, big - 1], radius=int(big * radius), fill=255)
+    base.paste(gradient_bg(big), (0, 0), mask)
+    base.alpha_composite(mascot_layer(big, h_ratio))
+    return base.resize((size, size), Image.LANCZOS)
+
+
+def icon_round(size, h_ratio):
+    big = size * 4
+    base = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+    mask = Image.new("L", (big, big), 0)
+    ImageDraw.Draw(mask).ellipse([0, 0, big - 1, big - 1], fill=255)
+    base.paste(gradient_bg(big), (0, 0), mask)
+    base.alpha_composite(mascot_layer(big, h_ratio))
+    return base.resize((size, size), Image.LANCZOS)
+
+
+# ---- launcher icons (adaptive + legacy) ----
+for dens, px in {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}.items():
+    d_ = f"{RES}/mipmap-{dens}"
+    os.makedirs(d_, exist_ok=True)
+    full = round(px * 108 / 48)
+    mascot_layer(full * 2, 0.54).resize((full, full), Image.LANCZOS).save(f"{d_}/ic_launcher_foreground.png")
+    gradient_bg(full).save(f"{d_}/ic_launcher_background.png")
+    icon_square(px, 0.80).save(f"{d_}/ic_launcher.png")
+    icon_round(px, 0.74).save(f"{d_}/ic_launcher_round.png")
+
+for xml in ("ic_launcher.xml", "ic_launcher_round.xml"):
+    p_ = f"{RES}/mipmap-anydpi-v26/{xml}"
+    if os.path.exists(p_):
+        t = open(p_).read()
+        if "@color/ic_launcher_background" in t:
+            open(p_, "w").write(t.replace("@color/ic_launcher_background", "@mipmap/ic_launcher_background"))
+
+# ---- notification small icon: white scissors silhouette (must be single colour) ----
+S, K = 2000, 2.0
 
 
 def scissors(color):
@@ -42,41 +108,23 @@ def fit(layer, size, scale):
     return out
 
 
-em, wht = scissors(EM), scissors(WHT)
-
-for dens, px in {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}.items():
-    d_ = f"{RES}/mipmap-{dens}"
-    os.makedirs(d_, exist_ok=True)
-    fit(em, round(px * 108 / 48), 0.56).save(f"{d_}/ic_launcher_foreground.png")
-    big = px * 4
-    base = Image.new("RGBA", (big, big), (0, 0, 0, 0))
-    m = Image.new("L", (big, big), 0)
-    ImageDraw.Draw(m).rounded_rectangle([0, 0, big - 1, big - 1], radius=int(big * 0.22), fill=255)
-    base.paste(Image.new("RGBA", (big, big), BG), (0, 0), m)
-    base.alpha_composite(fit(em, big, 0.62))
-    base.resize((px, px), Image.LANCZOS).save(f"{d_}/ic_launcher.png")
-    rb = Image.new("RGBA", (big, big), (0, 0, 0, 0))
-    rm = Image.new("L", (big, big), 0)
-    ImageDraw.Draw(rm).ellipse([0, 0, big - 1, big - 1], fill=255)
-    rb.paste(Image.new("RGBA", (big, big), BG), (0, 0), rm)
-    rb.alpha_composite(fit(em, big, 0.56))
-    rb.resize((px, px), Image.LANCZOS).save(f"{d_}/ic_launcher_round.png")
-
+wht = scissors((255, 255, 255, 255))
 for dens, px in {"mdpi": 24, "hdpi": 36, "xhdpi": 48, "xxhdpi": 72, "xxxhdpi": 96}.items():
     os.makedirs(f"{RES}/drawable-{dens}", exist_ok=True)
     fit(wht, px * 8, 0.92).resize((px, px), Image.LANCZOS).save(f"{RES}/drawable-{dens}/ic_stat_notify.png")
 
+# ---- splash (Android < 12) ----
 for f in glob.glob(f"{RES}/drawable*/splash.png"):
     w, h = Image.open(f).size
-    im = Image.new("RGBA", (w, h), BG)
-    side = int(min(w, h) * 0.32)
-    im.alpha_composite(fit(em, side, 1.0), ((w - side) // 2, (h - side) // 2))
+    im = Image.new("RGBA", (w, h), BG_DARK)
+    side = int(min(w, h) * 0.5)
+    im.alpha_composite(mascot_layer(side, 0.86), ((w - side) // 2, (h - side) // 2))
     im.convert("RGB").save(f)
 
 with open(f"{RES}/values/ic_launcher_background.xml", "w") as fh:
     fh.write('''<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#080C09</color>
+    <color name="ic_launcher_background">#0A2A16</color>
     <color name="splash_background">#080C09</color>
     <color name="notify_accent">#3DDC84</color>
 </resources>

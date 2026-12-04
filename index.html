@@ -2,8 +2,10 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#080c09">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>Berber Taha</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✂️</text></svg>">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
@@ -355,7 +357,9 @@
   #public-status-bar .psb-msg { font-size: 0.8rem; font-weight: 400; opacity: 0.8; margin-right: 6px; }
 
   /* ─── PUBLIC ─────────────────────────────────── */
-  #view-public { flex:1; display:flex; flex-direction:column; padding:0 0 60px; }
+  #view-public { flex:1; display:flex; flex-direction:column; padding:0 0 60px;
+    /* الشاشة الكاملة: تمتد الخلفية الخضراء تحت منطقة الكاميرا بدل الشريط الأسود */
+    margin-top: calc(-1 * env(safe-area-inset-top, 0px)); }
 
   .hero {
     background:
@@ -1334,11 +1338,25 @@
     outline-offset: 2px;
   }
 
-  /* ── SCROLLBAR ── */
-  ::-webkit-scrollbar { width: 4px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: rgba(61,220,132,0.2); border-radius: 99px; }
-  ::-webkit-scrollbar-thumb:hover { background: rgba(61,220,132,0.4); }
+  /* ── SCROLLBAR (مخفي مثل التطبيقات) ── */
+  * { scrollbar-width: none; }
+  ::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+  /* ── سلوك التطبيق وليس الموقع ── */
+  html, body {
+    -webkit-user-select: none; user-select: none;       /* لا تحديد للنص */
+    -webkit-touch-callout: none;                        /* لا قائمة ضغط مطوّل */
+    -webkit-tap-highlight-color: transparent;           /* لا وميض عند اللمس */
+    -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+    overscroll-behavior: none;                          /* لا سحب للتحديث ولا ارتداد */
+    touch-action: pan-x pan-y;                          /* لا تكبير بالقرص ولا بالنقر المزدوج */
+  }
+  * { -webkit-tap-highlight-color: transparent; }
+  input, textarea, [contenteditable="true"] {            /* حقول الكتابة تبقى قابلة للتحديد */
+    -webkit-user-select: text; user-select: text;
+    -webkit-touch-callout: default;
+  }
+  img, svg, a, button { -webkit-user-drag: none; user-drag: none; }
 
 </style>
 </head>
@@ -1898,7 +1916,18 @@ const APP_CONFIG = {
   // رابط الموقع العام (يُستعمل في QR ونسخ الرابط داخل التطبيق)
   PUBLIC_URL: 'https://benyahiatahallhihaqa.netlify.app/'
 };
-function apiUrl(path) { return (IS_NATIVE ? APP_CONFIG.API_BASE : '') + path; }
+function apiUrl(path) {
+  var b = APP_CONFIG.API_BASE;
+  if (!b) return path;
+  if (IS_NATIVE) return b + path;
+  return (location.origin === b) ? path : b + path;   // على موقع آخر (مثل GitHub Pages) نستعمل رابط Netlify الكامل
+}
+// تسجيل عامل الخدمة عند فتح الصفحة (شرط لتثبيت الموقع كتطبيق + استقبال الإشعارات)
+if (!IS_NATIVE && 'serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('firebase-messaging-sw.js').catch(function(){});
+  });
+}
 // وضع الشاشة الكاملة داخل التطبيق: إخفاء شريط الحالة وشريط التنقل (يظهران مؤقتاً عند السحب من الحافة)
 function hideSystemBars() {
   try {
@@ -1911,6 +1940,15 @@ if (IS_NATIVE) {
   document.addEventListener('visibilitychange', function(){ if (!document.hidden) hideSystemBars(); });
   window.addEventListener('focus', hideSystemBars);
 }
+// سلوك التطبيق: منع قائمة الضغط المطوّل (نسخ/ترجمة/حفظ الصورة) خارج حقول الكتابة
+document.addEventListener('contextmenu', function(e) {
+  var t = e.target;
+  if (t && t.closest && t.closest('input, textarea, [contenteditable="true"]')) return;
+  e.preventDefault();
+});
+['gesturestart', 'gesturechange', 'gestureend'].forEach(function(ev) {
+  document.addEventListener(ev, function(e) { e.preventDefault(); });
+});
 // إرسال طلب الإشعار: داخل التطبيق عبر طلب أصلي (لا يحتاج CORS)، وعلى الموقع عبر fetch كالعادة
 function _fetchNotify(url, payload) {
   return fetch(url, {
@@ -1991,15 +2029,16 @@ async function _initFCM() {
   if (IS_NATIVE) return _initNativePush();
   try {
     if (!('Notification' in window)) return;
+    var swReg;
     if ('serviceWorker' in navigator) {
-      await navigator.serviceWorker.register('/firebase-messaging-sw.js')
+      swReg = await navigator.serviceWorker.register('firebase-messaging-sw.js')
         .catch(function(e) { console.warn('SW register error:', e); });
     }
     const messaging = firebase.messaging();
     const VAPID_KEY = 'BCfhEBhmihZnjjC5kFhEdteNrlxEK7mZDnsaNtTkyPjmNMdL32LekXQjd6T2hvz0BAMRrfapLPfcl-eiqU7GivA';
     const permission = await Notification.requestPermission();
     if (permission !== 'granted') return;
-    const token = await messaging.getToken({ vapidKey: VAPID_KEY });
+    const token = await messaging.getToken({ vapidKey: VAPID_KEY, serviceWorkerRegistration: swReg });
     if (token) { window._fcmToken = token; console.log('FCM Token:', token); }
     messaging.onMessage(function(payload) {
       const n = payload.notification || {};
@@ -2693,8 +2732,9 @@ async function _fireLocalNotif(title, body) {
   }
   // الموقع: كما كان
   if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
-  if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
-    navigator.serviceWorker.ready.then(function(reg) {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistration().then(function(reg) {
+      if (!reg) return;
       reg.showNotification(title, {
         body: body,
         icon: 'https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Barber%20pole/3D/barber_pole_3d.png',
