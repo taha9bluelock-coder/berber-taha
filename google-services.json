@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "739240424099",
+    "firebase_url": "https://hlaqe-anis-default-rtdb.firebaseio.com",
+    "project_id": "hlaqe-anis",
+    "storage_bucket": "hlaqe-anis.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:739240424099:android:fde943a285b3b16f258516",
+        "android_client_info": {
+          "package_name": "com.berbertaha.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBjw4jY84A4xIhDzsw9FLHc-3cr9iG7ybg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
