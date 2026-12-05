@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#080c09">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -23,8 +23,8 @@
     --border:   #1a2820;
     --border2:  #212d24;
     --text:     #e8f0ea;
-    --muted:    #4a6050;
-    --muted2:   #3a4d3e;
+    --muted:    #86a08c;
+    --muted2:   #7a9280;
     --red:      #f87171;
     --red-bg:   #1f0a0a;
     --gold:     #c8a96e;
@@ -698,7 +698,7 @@
     50%      { box-shadow: 0 14px 44px rgba(0,0,0,.55), 0 0 80px rgba(61,220,132,.09), inset 0 1px 0 rgba(61,220,132,.2); }
   }
   .hero-card-label {
-    font-size:11px; font-weight:700; letter-spacing:.2em;
+    font-size:12px; font-weight:700; letter-spacing:.2em;
     color: var(--em); text-transform:uppercase; margin-bottom:12px;
     display:flex; align-items:center; justify-content:center; gap:8px;
   }
@@ -777,13 +777,13 @@
       inset 0 1px 0 rgba(255,255,255,0.03);
   }
   .queue-name { font-size:15px; font-weight:700; color:var(--text); }
-  .queue-name-time { font-size:11px; color:var(--muted); font-weight:400; display:block; margin-top:2px; }
+  .queue-name-time { font-size:12px; color:var(--muted); font-weight:400; display:block; margin-top:2px; }
   .queue-before-badge {
     display:inline-block;
     background: rgba(20,27,22,0.8);
     backdrop-filter: blur(6px);
     border:1px solid rgba(37,48,39,0.8);
-    border-radius:10px; padding:5px 12px; font-size:11px; color:var(--muted);
+    border-radius:10px; padding:5px 12px; font-size:12px; color:var(--muted);
     white-space:nowrap; flex-shrink:0; font-weight:600;
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.03), 0 2px 8px rgba(0,0,0,0.3);
   }
@@ -820,7 +820,7 @@
     50%      { transform: scale(1.1); opacity: 1; }
   }
   .result-now .r-icon  { display:flex; justify-content:center; color:var(--em); margin-bottom:12px; }
-  .result-now .r-title { font-size:11px; font-weight:700; letter-spacing:.2em; color:var(--em); text-transform:uppercase; margin-bottom:8px; position:relative; z-index:1; }
+  .result-now .r-title { font-size:12px; font-weight:700; letter-spacing:.2em; color:var(--em); text-transform:uppercase; margin-bottom:8px; position:relative; z-index:1; }
   .result-now .r-name  { font-size:30px; font-weight:700; color:#fff; position:relative; z-index:1; text-shadow: 0 2px 20px rgba(0,0,0,0.4); }
   .result-now .r-sub   { font-size:13px; color:rgba(61,220,132,0.7); margin-top:8px; position:relative; z-index:1; }
 
@@ -833,7 +833,7 @@
     box-shadow: 0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,0.03);
   }
   .result-wait .r-icon  { display:flex; justify-content:center; color:var(--muted); margin-bottom:12px; }
-  .result-wait .r-title { font-size:11px; font-weight:700; letter-spacing:.2em; color:var(--muted); text-transform:uppercase; margin-bottom:8px; }
+  .result-wait .r-title { font-size:12px; font-weight:700; letter-spacing:.2em; color:var(--muted); text-transform:uppercase; margin-bottom:8px; }
   .result-wait .r-name  { font-size:26px; font-weight:700; }
   .result-wait .r-before {
     display:inline-block; margin-top:14px;
@@ -926,7 +926,7 @@
     display: flex; align-items: center; gap: 8px;
   }
   .login-404-bar-dot { width:8px; height:8px; border-radius:50%; background:var(--border2); flex-shrink:0; }
-  .login-404-bar-url { font-size:11px; color:var(--muted); font-family:monospace; letter-spacing:.02em; flex:1; }
+  .login-404-bar-url { font-size:12px; color:var(--muted); font-family:monospace; letter-spacing:.02em; flex:1; }
 
   .login-404-body {
     flex:1; display:flex; flex-direction:column;
@@ -1097,7 +1097,7 @@
     font-size:24px; font-weight:700; color:var(--em); line-height:1;
     text-shadow: 0 0 16px rgba(61,220,132,0.4);
   }
-  .stats-bar .s-lbl  { font-size:10px; font-weight:700; color:var(--muted); letter-spacing:.1em; text-transform:uppercase; }
+  .stats-bar .s-lbl  { font-size:12px; font-weight:700; color:var(--muted); letter-spacing:.1em; text-transform:uppercase; }
   .stats-divider { width:1px; height:36px; background: rgba(37,48,39,0.7); }
 
   /* ADMIN LIST */
@@ -1128,7 +1128,7 @@
   .admin-item.drag-over { border-color:rgba(61,220,132,0.5); background: rgba(18,43,26,0.7); }
 
   .drag-handle {
-    color:var(--border2); font-size:16px; cursor:grab; padding:0 4px;
+    color:var(--muted2); font-size:16px; cursor:grab; padding:0 4px;
     transition:color .15s; user-select:none;
   }
   .drag-handle:hover { color:var(--muted); }
@@ -1138,14 +1138,24 @@
   .admin-item.current .a-num { color:var(--em); }
   .a-name { flex:1; font-size:15px; font-weight:600; color:var(--text); }
   .a-now  {
-    font-size:10px; font-weight:700; background:var(--em); color:#080c09;
+    font-size:12px; font-weight:700; background:var(--em); color:#080c09;
     padding:3px 10px; border-radius:20px;
   }
   .del-btn {
-    background:none; border:none; color:var(--border2);
-    font-size:22px; line-height:1; cursor:pointer; padding:0 3px; transition:color .15s;
+    background:none; border:none; color:#d98a8a;
+    font-size:24px; line-height:1; cursor:pointer; padding:0; transition:color .15s, background .15s;
+    min-width:40px; min-height:40px; display:flex; align-items:center; justify-content:center;
+    border-radius:10px; flex-shrink:0;
   }
-  .del-btn:hover { color:var(--red); }
+  .del-btn:hover, .del-btn:active { color:var(--red); background:rgba(248,113,113,.12); }
+  .mv-col { display:flex; gap:4px; flex-shrink:0; }
+  .mv-btn {
+    background:none; border:1px solid var(--border2); color:var(--muted);
+    width:34px; height:34px; border-radius:10px; font-size:13px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; padding:0;
+  }
+  .mv-btn:active { color:var(--em); border-color:var(--em); }
+  .mv-btn:disabled { opacity:.25; cursor:default; }
 
   .admin-empty { text-align:center; color:var(--muted); font-size:14px; padding:40px 0; display:none; }
   .admin-empty.show { display:block; }
@@ -1358,6 +1368,36 @@
   }
   img, svg, a, button { -webkit-user-drag: none; user-drag: none; }
 
+
+  /* ── إضافات: وصولية وأداء وشريط الاتصال ── */
+  .stats-bar { padding:16px 8px; }
+  .offline-banner {
+    position:fixed; top:0; left:0; right:0; z-index:10000;
+    background:#3a1414; color:#f8b4b4; text-align:center; font-size:13px; direction:rtl;
+    padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px;
+    transform:translateY(-110%); visibility:hidden; pointer-events:none;
+    transition:transform .25s ease, visibility 0s linear .25s;
+  }
+  .offline-banner.show { transform:translateY(0); visibility:visible; transition:transform .25s ease, visibility 0s; }
+  .eta-chip { margin-top:8px; font-size:13px; color:var(--muted); }
+  .eta-chip b { color:var(--em); font-weight:700; }
+  @media (pointer:coarse) { .drag-handle { display:none; } }
+  @media (max-width:380px) {
+    .admin-item { gap:8px; padding:12px; }
+    .a-now { display:none; }
+  }
+  /* أجهزة ضعيفة: بدون تمويه خلفية وبدون حركات لا نهائية (ما عدا المؤشرات) */
+  html.lite *, html.lite *::before, html.lite *::after {
+    backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
+  }
+  html.lite *:not(.spinner):not(.live-dot):not(.psb-dot):not(.splash-status-dot),
+  html.lite *::before, html.lite *::after { animation-iteration-count:1 !important; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration:.001ms !important; animation-iteration-count:1 !important;
+      transition-duration:.001ms !important; scroll-behavior:auto !important;
+    }
+  }
 </style>
 </head>
 <body>
@@ -1407,13 +1447,13 @@
       <div class="confirm-title" style="color:var(--em)">أشعرني قبل دور</div>
       <div class="confirm-sub" id="reminder-name-text" style="font-weight:700;margin-bottom:18px;font-size:16px;color:var(--text)"></div>
       <div style="background:rgba(13,32,24,0.7);backdrop-filter:blur(12px);border:1px solid rgba(31,74,40,0.6);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:inset 0 2px 8px rgba(0,0,0,.3)">
-        <div style="font-size:11px;color:var(--muted);margin-bottom:12px;text-align:center">عدد الأدوار قبل دورك</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:12px;text-align:center">عدد الأدوار قبل دورك</div>
         <div style="display:flex;align-items:center;justify-content:center;gap:18px">
           <button onclick="changeReminderBefore(-1)" style="width:44px;height:44px;border-radius:50%;border:1px solid rgba(42,74,48,0.7);background:rgba(19,31,21,0.65);backdrop-filter:blur(8px);font-size:22px;cursor:pointer;color:var(--em);transition:all .2s;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.35)" onmouseover="this.style.background='rgba(26,46,30,0.8)'" onmouseout="this.style.background='rgba(19,31,21,0.65)'">−</button>
           <span id="reminder-before-val" style="font-size:38px;font-weight:700;min-width:40px;text-align:center;color:var(--em);text-shadow:0 0 24px rgba(61,220,132,.5)">2</span>
           <button onclick="changeReminderBefore(1)" style="width:44px;height:44px;border-radius:50%;border:1px solid rgba(42,74,48,0.7);background:rgba(19,31,21,0.65);backdrop-filter:blur(8px);font-size:22px;cursor:pointer;color:var(--em);transition:all .2s;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.35)" onmouseover="this.style.background='rgba(26,46,30,0.8)'" onmouseout="this.style.background='rgba(19,31,21,0.65)'">+</button>
         </div>
-        <div style="font-size:11px;color:var(--muted);margin-top:10px;text-align:center">سيصلك إشعار قبل دورك بهذا العدد</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:10px;text-align:center">سيصلك إشعار قبل دورك بهذا العدد</div>
       </div>
       <div class="confirm-actions">
         <button class="btn-confirm-cancel" onclick="closeReminderModal()">إلغاء</button>
@@ -1761,7 +1801,7 @@
       <div class="search-mini-wrap">
         <div class="search-row-mini">
           <input class="search-input-mini" type="text" id="search-input"
-            placeholder="ابحث عن اسمك..." dir="rtl"
+            placeholder="ابحث عن اسمك..." dir="rtl" maxlength="40" autocomplete="off"
             onkeydown="if(event.key==='Enter') searchName()">
           <button class="btn-search-mini" onclick="searchName()" title="بحث">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -1844,7 +1884,7 @@
     <div class="admin-body">
       <div class="add-row">
         <input class="name-input" type="text" id="name-input"
-          placeholder="اسم الزبون..." dir="rtl"
+          placeholder="اسم الزبون..." dir="rtl" maxlength="40" autocomplete="off"
           onkeydown="if(event.key==='Enter') addPerson()">
         <button class="btn-add" onclick="addPerson()">+ أضف</button>
       </div>
@@ -1861,6 +1901,16 @@
         <div class="s-item">
           <span class="s-val" id="stat-online">0</span>
           <span class="s-lbl">متصل</span>
+        </div>
+        <div class="stats-divider"></div>
+        <div class="s-item">
+          <span class="s-val" id="stat-today">0</span>
+          <span class="s-lbl">اليوم</span>
+        </div>
+        <div class="stats-divider"></div>
+        <div class="s-item">
+          <span class="s-val" id="stat-visits">0</span>
+          <span class="s-lbl">الإجمالي</span>
         </div>
       </div>
       <div class="queue-list-header">قائمة الأدوار الحالية ↓</div>
@@ -1879,7 +1929,11 @@
               <span class="sb-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg></span>
               <span class="sb-text"><span>مفتوح</span></span>
             </button>
-            <button class="status-big-btn" id="sbtn-closed" onclick="setShopStatus('closed')">
+            <button class="status-big-btn" id="sbtn-break" onclick="setShopStatus('break')">
+          <span class="sb-icon">☕</span>
+          <span class="sb-text"><span>استراحة</span></span>
+        </button>
+        <button class="status-big-btn" id="sbtn-closed" onclick="setShopStatus('closed')">
               <span class="sb-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
               <span class="sb-text"><span>مغلق</span></span>
             </button>
@@ -1901,14 +1955,26 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-messaging-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 
 <script>
 // ── CONFIG ───────────────────────────────────────
 const MAX_ATTEMPTS = 5;
+const MAX_NAME = 40;
+// بريد حساب الأدمن في Firebase Authentication. اتركه فارغاً = الدخول القديم (كلمة السر المحلية).
+// بعد إنشاء الحساب وتفعيل القواعد الجديدة ضع بريده هنا واحذف سطر CORRECT_HASH.
+const ADMIN_EMAIL = '';
 
 // ── نسخة التطبيق (Android / Capacitor) ───────────
 // true فقط عند التشغيل داخل التطبيق، وعلى الموقع العادي يبقى السلوك كما هو
 const IS_NATIVE = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+// أجهزة ضعيفة: تعطيل التمويه والحركات الثقيلة تلقائياً
+try {
+  if ((navigator.deviceMemory && navigator.deviceMemory <= 4) ||
+      (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4)) {
+    document.documentElement.classList.add('lite');
+  }
+} catch(e) {}
 const APP_CONFIG = {
   // رابط موقعك على Netlify بدون / في النهاية، مثال: 'https://my-site.netlify.app'
   // مطلوب داخل التطبيق فقط ليصل إلى دالة الإشعارات /.netlify/functions/notify
@@ -1946,26 +2012,35 @@ document.addEventListener('contextmenu', function(e) {
   if (t && t.closest && t.closest('input, textarea, [contenteditable="true"]')) return;
   e.preventDefault();
 });
-['gesturestart', 'gesturechange', 'gestureend'].forEach(function(ev) {
-  document.addEventListener(ev, function(e) { e.preventDefault(); });
-});
+// (أُزيل منع إيماءات التكبير لتحسين الوصولية)
 // إرسال طلب الإشعار: داخل التطبيق عبر طلب أصلي (لا يحتاج CORS)، وعلى الموقع عبر fetch كالعادة
-function _fetchNotify(url, payload) {
+function _fetchNotify(url, payload, extra) {
   return fetch(url, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: Object.assign({ 'Content-Type': 'application/json' }, extra || {}),
     body: JSON.stringify(payload)
   }).then(function(r){ return r.json(); });
 }
+// توكن هوية الأدمن (Firebase Auth) يُرسل مع كل طلب إشعار ليتحقق منه السيرفر
+async function _authHeader() {
+  try {
+    if (ADMIN_EMAIL && firebase.auth && firebase.auth().currentUser) {
+      return { Authorization: 'Bearer ' + await firebase.auth().currentUser.getIdToken() };
+    }
+  } catch(e) {}
+  return {};
+}
 function postNotify(payload) {
   var url = apiUrl('/.netlify/functions/notify');
-  var CH = IS_NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp;
-  if (CH && CH.post) {
-    return CH.post({ url: url, headers: { 'Content-Type': 'application/json' }, data: payload })
-      .then(function(r){ return (typeof r.data === 'string') ? JSON.parse(r.data) : r.data; })
-      .catch(function(){ return _fetchNotify(url, payload); });
-  }
-  return _fetchNotify(url, payload);
+  return _authHeader().then(function(extra) {
+    var CH = IS_NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp;
+    if (CH && CH.post) {
+      return CH.post({ url: url, headers: Object.assign({ 'Content-Type': 'application/json' }, extra), data: payload })
+        .then(function(r){ return (typeof r.data === 'string') ? JSON.parse(r.data) : r.data; })
+        .catch(function(){ return _fetchNotify(url, payload, extra); });
+    }
+    return _fetchNotify(url, payload, extra);
+  });
 }
 function publicUrl()  { return (IS_NATIVE && APP_CONFIG.PUBLIC_URL) ? APP_CONFIG.PUBLIC_URL : location.href.split('?')[0]; }
 
@@ -2054,12 +2129,34 @@ let isAdmin       = false;
 let loginAttempts = 0;
 let loginLocked   = false;
 
-// ── STATS ─────────────────────────────────────────
-let todayServed = 0, totalServed = 0;
-const todayKey  = new Date().toISOString().slice(0,10).replace(/-/g,'');
+// ── SERVER TIME ───────────────────────────────────
+// ساعة جهاز الأدمن قد تكون مضبوطة خطأ؛ نستعمل فارق ساعة السيرفر لترتيب الأدوار
+var _srvOffset = 0;
+db.ref('.info/serverTimeOffset').on('value', function(s){ _srvOffset = s.val() || 0; });
+function serverNow() { return Date.now() + _srvOffset; }
 
+// ── STATS ─────────────────────────────────────────
+let todayServed = 0, totalServed = 0, avgServiceMs = 0;
+// مفتاح اليوم بالتوقيت المحلي للجهاز (كان UTC فيُحسب 00:00–01:00 بالجزائر لليوم السابق)
+function _dayKey() {
+  var d = new Date();
+  return d.getFullYear() + ('0'+(d.getMonth()+1)).slice(-2) + ('0'+d.getDate()).slice(-2);
+}
+var todayKey = _dayKey(), _todayRef = null;
+function bindTodayStats() {
+  if (_todayRef) _todayRef.off();
+  todayKey = _dayKey();
+  todayServed = 0; updateStats();
+  _todayRef = statsRef.child('days/'+todayKey);
+  _todayRef.on('value', function(s){ todayServed = s.val()||0; updateStats(); });
+}
 statsRef.child('total').on('value', s => { totalServed = s.val()||0; updateStats(); });
-statsRef.child('days/'+todayKey).on('value', s => { todayServed = s.val()||0; updateStats(); });
+statsRef.child('svc/avg').on('value', function(s) {
+  avgServiceMs = s.val() || 0;
+  if (_queueLoaded) renderPublic();
+});
+bindTodayStats();
+setInterval(function(){ if (_dayKey() !== todayKey) bindTodayStats(); }, 60000);
 
 function updateStats() {
   var e1 = document.getElementById('stat-today');
@@ -2069,15 +2166,21 @@ function updateStats() {
 }
 
 // ── FIREBASE LIVE LISTENER ───────────────────────
+var _queueLoaded = false;
 qRef.on('value', function(snap) {
   var data = snap.val();
   queue = data
     ? Object.entries(data)
-        .map(function(e){ return { key:e[0], name:e[1].name, ts:e[1].ts, order:e[1].order||e[1].ts }; })
+        .filter(function(e){ return e[1] && typeof e[1] === 'object'; })
+        .map(function(e){
+          var ts = Number(e[1].ts) || 0;
+          return { key:e[0], name:cleanName(e[1].name) || '—', ts:ts, order:Number(e[1].order) || ts };
+        })
         .sort(function(a,b){ return a.order - b.order; })
     : [];
+  _queueLoaded = true;
   renderPublic();
-  if (isAdmin) renderAdmin();
+  if (isAdmin) { renderAdmin(); scheduleDispatch(); }
   document.getElementById('spinner').classList.add('hidden');
 });
 
@@ -2094,6 +2197,20 @@ setTimeout(function() {
       + '</div>';
   }
 }, 8000);
+
+// ── شريط انقطاع الاتصال ──────────────────────────
+(function() {
+  var bar = document.createElement('div');
+  bar.className = 'offline-banner';
+  bar.textContent = 'لا يوجد اتصال — تُعرض آخر بيانات وصلت وسيُعاد الاتصال تلقائياً';
+  document.body.appendChild(bar);
+  var t = null;
+  db.ref('.info/connected').on('value', function(s) {
+    clearTimeout(t);
+    if (s.val() === true) bar.classList.remove('show');
+    else t = setTimeout(function(){ bar.classList.add('show'); }, 4000);
+  });
+})();
 
 // ── ONLINE PRESENCE ──────────────────────────────
 (function() {
@@ -2135,8 +2252,9 @@ var svgBell     = '<svg class="bell-icon" width="26" height="26" viewBox="0 0 24
 function searchName() {
   var inp  = document.getElementById('search-input');
   var res  = document.getElementById('search-result');
-  var name = inp.value.trim();
-  if (!name) return;
+  var name = cleanName(inp.value);
+  if (!name) { res.innerHTML = ''; _saveState(); return; }
+  _saveState();
 
   if (queue.length === 0) {
     res.innerHTML = '<div class="shop-closed"><div class="r-svg" style="display:flex;justify-content:center;opacity:.3;color:var(--em)">'+svgSearch+'</div><p>لا يوجد أحد في الانتظار الآن</p></div>';
@@ -2168,7 +2286,7 @@ function searchName() {
         var k2 = queue[bestIdx].key;
         var isActive2 = watchedKeys[k2] ? 'active' : '';
         var bellLabel2 = isActive2 ? svgBell+' إلغاء التنبيه' : svgBell+' نبّهني عند دوري';
-        res.innerHTML = '<div class="result-wait result-wrap"><div class="r-icon" style="display:flex;justify-content:center;color:var(--muted)">'+svgClock+'</div><div class="r-title">في قائمة الانتظار</div><div class="r-name">'+esc(sn)+'</div><div class="r-before"><strong>'+before+'</strong>'+(before===1?' شخص قبلك':' أشخاص قبلك')+'</div><div class="result-bell-row"><button class="btn-bell-big '+isActive2+'" onclick="toggleWatch(\''+k2+'\',\''+esc(sn)+'\')">'+bellLabel2+'</button></div></div><div class="fuzzy-notice">⚠️ لم نجد «'+esc(name)+'» — عرضنا الأقرب: <strong>'+esc(sn)+'</strong></div>';
+        res.innerHTML = '<div class="result-wait result-wrap"><div class="r-icon" style="display:flex;justify-content:center;color:var(--muted)">'+svgClock+'</div><div class="r-title">في قائمة الانتظار</div><div class="r-name">'+esc(sn)+'</div><div class="r-before"><strong>'+before+'</strong>'+(before===1?' شخص قبلك':' أشخاص قبلك')+'</div>'+etaText(before)+'<div class="result-bell-row"><button class="btn-bell-big '+isActive2+'" data-act="watch" data-key="'+esc(k2)+'" data-name="'+esc(sn)+'">'+bellLabel2+'</button></div></div><div class="fuzzy-notice">⚠️ لم نجد «'+esc(name)+'» — عرضنا الأقرب: <strong>'+esc(sn)+'</strong></div>';
       }
       return;
     }
@@ -2183,7 +2301,7 @@ function searchName() {
     var k = queue[idx].key;
     var isActive = watchedKeys[k] ? 'active' : '';
     var bellLabel = isActive ? svgBell+' إلغاء التنبيه' : svgBell+' نبّهني عند دوري';
-    res.innerHTML = '<div class="result-wait result-wrap"><div class="r-icon" style="display:flex;justify-content:center;color:var(--muted)">'+svgClock+'</div><div class="r-title">في قائمة الانتظار</div><div class="r-name">'+esc(queue[idx].name)+'</div><div class="r-before"><strong>'+before+'</strong>'+(before===1?' شخص قبلك':' أشخاص قبلك')+'</div><div class="result-bell-row"><button class="btn-bell-big '+isActive+'" onclick="toggleWatch(\''+k+'\',\''+esc(queue[idx].name)+'\')">'+bellLabel+'</button></div></div>';
+    res.innerHTML = '<div class="result-wait result-wrap"><div class="r-icon" style="display:flex;justify-content:center;color:var(--muted)">'+svgClock+'</div><div class="r-title">في قائمة الانتظار</div><div class="r-name">'+esc(queue[idx].name)+'</div><div class="r-before"><strong>'+before+'</strong>'+(before===1?' شخص قبلك':' أشخاص قبلك')+'</div>'+etaText(before)+'<div class="result-bell-row"><button class="btn-bell-big '+isActive+'" data-act="watch" data-key="'+esc(k)+'" data-name="'+esc(queue[idx].name)+'">'+bellLabel+'</button></div></div>';
   }
 }
 
@@ -2193,14 +2311,21 @@ function renderPublic() {
   renderPublicList();
 }
 
+function _arUnit(n, one, two, few, many) {
+  if (n === 1) return one;
+  if (n === 2) return two;
+  if (n >= 3 && n <= 10) return n + ' ' + few;
+  return n + ' ' + many;
+}
 function timeAgo(ts) {
   if (!ts) return '';
-  var diff = Math.floor((Date.now()-ts)/60000);
-  if (diff<1)  return 'الآن';
-  if (diff===1) return 'منذ دقيقة';
-  if (diff<60)  return 'منذ '+diff+' دقيقة';
-  var h = Math.floor(diff/60);
-  return 'منذ '+h+(h===1?' ساعة':' ساعات');
+  var diff = Math.floor((serverNow() - ts) / 60000);
+  if (diff < 1)  return 'الآن';
+  if (diff < 60) return 'منذ ' + _arUnit(diff, 'دقيقة', 'دقيقتين', 'دقائق', 'دقيقة');
+  var h = Math.floor(diff / 60);
+  if (h < 24)    return 'منذ ' + _arUnit(h, 'ساعة', 'ساعتين', 'ساعات', 'ساعة');
+  var d = Math.floor(h / 24);
+  return 'منذ ' + _arUnit(d, 'يوم', 'يومين', 'أيام', 'يوماً');
 }
 
 function renderPublicList() {
@@ -2223,7 +2348,7 @@ function renderPublicList() {
     for (var i=1; i<top.length; i++) {
       var before = i;
       var bt = before===1?'١ قبلك':before+' أشخاص قبلك';
-      var ta = top[i].ts ? '<span class="queue-name-time">'+timeAgo(top[i].ts)+'</span>' : '';
+      var ta = top[i].ts ? '<span class="queue-name-time" data-ts="'+top[i].ts+'">'+timeAgo(top[i].ts)+'</span>' : '';
       var k  = top[i].key;
       var isActive = watchedKeys[k] ? 'active' : '';
       var bellTitle = isActive ? 'إلغاء الإشعار' : 'أشعرني عند هذا الدور';
@@ -2234,7 +2359,7 @@ function renderPublicList() {
         + '</div>'
         + '<div style="display:flex;align-items:center;gap:8px">'
         + '<span class="queue-before-badge">'+bt+'</span>'
-        + '<button class="btn-bell '+isActive+'" onclick="toggleWatch(\''+k+'\',\''+esc(top[i].name)+'\')" title="'+bellTitle+'">'+svgBell+'</button>'
+        + '<button class="btn-bell '+isActive+'" data-act="watch" data-key="'+esc(k)+'" data-name="'+esc(top[i].name)+'" title="'+bellTitle+'">'+svgBell+'</button>'
         + '</div>'
         + '</div>';
     }
@@ -2258,14 +2383,18 @@ function renderAdmin() {
   empty.classList.remove('show');
   var html = '';
   for (var i=0; i<queue.length; i++) {
-    var p = queue[i];
-    html += '<li class="admin-item '+(i===0?'current':'')+'" draggable="true" data-key="'+p.key+'" data-idx="'+i+'">';
+    var p = queue[i], k = esc(p.key);
+    html += '<li class="admin-item '+(i===0?'current':'')+'" draggable="true" data-key="'+k+'" data-idx="'+i+'">';
     html += '<span class="drag-handle" title="اسحب لإعادة الترتيب">⠿</span>';
     html += '<span class="a-num">'+(i+1)+'</span>';
-    var tat = p.ts ? ' <span style="font-size:11px;color:var(--muted)">'+timeAgo(p.ts)+'</span>' : '';
+    var tat = p.ts ? '<span data-ts="'+p.ts+'" style="display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--muted)">'+timeAgo(p.ts)+'</span>' : '';
     html += '<span class="a-name">'+esc(p.name)+tat+'</span>';
     if (i===0) html += '<span class="a-now">الآن</span>';
-    html += '<button class="del-btn" onclick="askDelete(\''+p.key+'\',\''+esc(p.name)+'\')">×</button>';
+    html += '<span class="mv-col">'
+         +  '<button class="mv-btn" data-act="up" data-key="'+k+'" aria-label="تقديم" '+(i===0?'disabled':'')+'>▲</button>'
+         +  '<button class="mv-btn" data-act="down" data-key="'+k+'" aria-label="تأخير" '+(i===queue.length-1?'disabled':'')+'>▼</button>'
+         +  '</span>';
+    html += '<button class="del-btn" data-act="del" data-key="'+k+'" data-name="'+esc(p.name)+'" aria-label="حذف">×</button>';
     html += '</li>';
   }
   list.innerHTML = html;
@@ -2300,7 +2429,7 @@ function setupDragDrop() {
       var reordered = queue.slice();
       var moved = reordered.splice(srcIdx,1)[0];
       reordered.splice(tgtIdx,0,moved);
-      var now = Date.now(), updates = {};
+      var now = serverNow(), updates = {};
       reordered.forEach(function(p,i){ updates['queue/'+p.key+'/order']=now+i; });
       db.ref().update(updates);
     });
@@ -2310,47 +2439,124 @@ function setupDragDrop() {
 // ── ACTIONS ───────────────────────────────────────
 function addPerson() {
   var inp  = document.getElementById('name-input');
-  var name = inp.value.trim();
+  var name = cleanName(inp.value);
   if (!name) return;
+  var n = normName(name);
+  if (queue.some(function(q){ return normName(q.name) === n; })) {
+    showSnack('⚠️ يوجد زبون بنفس الاسم — أضف لقباً أو حرفاً للتمييز');
+    return;
+  }
   inp.value = '';
-  var order = Date.now();
+  var order = serverNow();
   qRef.push({ name:name, ts:order, order:order });
   inp.focus();
 }
 
-function nextPerson() {
-  if (!queue.length) return;
-  var person = queue[0];
-  db.ref('queue/'+person.key).remove();
-  statsRef.child('total').transaction(function(v){ return (v||0)+1; });
-  statsRef.child('days/'+todayKey).transaction(function(v){ return (v||0)+1; });
-  showUndoToast(person, true);
-
-  // إرسال Push لكل من اشترك بالشخص التالي (الإشعار الأصلي — دورك جاء)
-  if (queue.length > 1) {
-    var nextPerson = queue[1];
-    sendPushForPerson(nextPerson.key, nextPerson.name);
+// تقديم/تأخير زبون خطوة واحدة (يعمل باللمس، بديل السحب)
+function moveItem(key, dir) {
+  var i = queue.findIndex(function(q){ return q.key === key; });
+  var j = i + dir;
+  if (i < 0 || j < 0 || j >= queue.length) return;
+  var a = queue[i], b = queue[j], u = {};
+  if (a.order === b.order) {
+    u['queue/'+a.key+'/order'] = b.order + dir * 0.5;
+  } else {
+    u['queue/'+a.key+'/order'] = b.order;
+    u['queue/'+b.key+'/order'] = a.order;
   }
-
-  // إشعار عام لكل المشتركين
-  sendGeneralPush('next', person.name);
+  db.ref().update(u);
 }
 
-// اقرأ المشتركين من Firebase وأرسل لهم Push
-function sendPushForPerson(key, name) {
-  db.ref('subscriptions/' + key).once('value', function(snap) {
-    var data = snap.val();
-    if (!data) return;
-    var tokens = Object.values(data).map(function(s){ return s.token; }).filter(Boolean);
-    if (!tokens.length) return;
+var _nextLock = false;
+function nextPerson() {
+  // قفل قصير: نقرتان سريعتان كانتا تُنهيان دور شخصين
+  if (_nextLock || !queue.length) return;
+  _nextLock = true;
+  setTimeout(function(){ _nextLock = false; }, 1200);
 
-    postNotify({ type: 'turn', name: name, tokens: tokens })
-      .then(function(r){ console.log('Push sent:', r); })
-      .catch(function(e){ console.warn('Push error:', e); });
-
-    // احذف الاشتراكات بعد الإرسال
-    db.ref('subscriptions/' + key).remove();
+  var person = queue[0];
+  var now = serverNow();
+  var dk = _dayKey();
+  undoDayKey = dk;
+  db.ref('queue/'+person.key).remove();
+  statsRef.child('total').transaction(function(v){ return (v||0)+1; });
+  statsRef.child('days/'+dk).transaction(function(v){ return (v||0)+1; });
+  // متوسط مدة الخدمة = الفارق بين نقرتَي "التالي" المتتاليتين (بين دقيقة و90 دقيقة)
+  statsRef.child('svc').transaction(function(v) {
+    v = v || {};
+    var d = v.last ? now - v.last : 0, avg = v.avg || 0;
+    if (d >= 60000 && d <= 5400000) avg = avg ? Math.round(avg * 0.7 + d * 0.3) : d;
+    return { avg: avg, last: now };
   });
+  showUndoToast(person, true);
+  sendGeneralPush('next', person.name);
+  // إشعار "دورك" والتذكيرات يرسلها dispatchReminders بعد وصول القائمة المحدّثة
+}
+
+// ── "دورك" + تذكير "قبل N أدوار" — من جهاز الأدمن ───
+// كان التذكير يُفحص في جهاز الزبون فقط ولا يعمل والتطبيق مغلق. الآن بعد كل تغيير في القائمة
+// يقرأ جهاز الأدمن الاشتراكات ويرسل لمن بلغ عتبته، ويسجّل notified بمعاملة (transaction)
+// حتى لا يُرسَل مرتين حتى لو كان أكثر من جهاز أدمن مفتوحاً.
+var _dispTimer = null, _dispBusy = false, _dispSince = 0;
+function scheduleDispatch() {
+  if (!isAdmin) return;
+  clearTimeout(_dispTimer);
+  _dispTimer = setTimeout(dispatchReminders, 700);
+}
+function _needsPush(prev, idx) {
+  if (prev === undefined || prev === null) return true;
+  return idx === 0 && prev !== 0;
+}
+function dispatchReminders() {
+  if (!isAdmin || !_queueLoaded) return;
+  if (_dispBusy && Date.now() - _dispSince < 20000) {
+    clearTimeout(_dispTimer);
+    _dispTimer = setTimeout(dispatchReminders, 1000);
+    return;
+  }
+  _dispBusy = true; _dispSince = Date.now();
+  db.ref('subscriptions').once('value').then(function(snap) {
+    var all = snap.val() || {};
+    var idxByKey = {};
+    queue.forEach(function(q, i){ idxByKey[q.key] = i; });
+    var jobs = [];
+    Object.keys(all).forEach(function(pk) {
+      var idx = idxByKey[pk];
+      if (idx === undefined) {
+        // اشتراكات يتيمة (الشخص خُدم أو حُذف) — لا نحذفها خلال مهلة التراجع
+        if (!undoPerson) db.ref('subscriptions/' + pk).remove();
+        return;
+      }
+      var subs = all[pk];
+      if (!subs || typeof subs !== 'object') return;
+      Object.keys(subs).forEach(function(tk) {
+        var sub = subs[tk];
+        if (!sub || !sub.token) return;
+        if (idx > (Number(sub.before) || 2)) return;
+        if (!_needsPush(sub.notified, idx)) return;
+        jobs.push({ pk: pk, tk: tk, idx: idx, token: sub.token, name: queue[idx].name });
+      });
+    });
+    if (!jobs.length) { _dispBusy = false; return; }
+    var groups = {}, left = jobs.length;
+    jobs.forEach(function(j) {
+      db.ref('subscriptions/' + j.pk + '/' + j.tk + '/notified').transaction(function(v) {
+        return _needsPush(v, j.idx) ? j.idx : undefined;
+      }, function(err, committed) {
+        if (!err && committed) {
+          var gk = j.pk + '|' + j.idx;
+          if (!groups[gk]) groups[gk] = j.idx === 0
+            ? { type: 'turn', name: j.name, tokens: [] }
+            : { type: 'reminder', name: j.name, before: j.idx, tokens: [] };
+          groups[gk].tokens.push(j.token);
+        }
+        if (--left === 0) {
+          Object.keys(groups).forEach(function(k){ _sendPush(groups[k]); });
+          _dispBusy = false;
+        }
+      });
+    });
+  }).catch(function(e) { console.warn('dispatch error:', e); _dispBusy = false; });
 }
 
 // ── CONFIRM DELETE ────────────────────────────────
@@ -2379,7 +2585,7 @@ function confirmDelete() {
 }
 
 // ── UNDO TOAST ────────────────────────────────────
-var undoTimer=null, undoPerson=null, undoIsNext=false, UNDO_SECONDS=5;
+var undoTimer=null, undoPerson=null, undoIsNext=false, UNDO_SECONDS=5, undoDayKey=null;
 
 function showUndoToast(person, isNext) {
   undoPerson=person; undoIsNext=isNext;
@@ -2395,7 +2601,7 @@ function showUndoToast(person, isNext) {
     bar.style.width='0%';
   }, 30);
   undoTimer = setTimeout(function() {
-    toast.classList.add('hidden'); undoPerson=null;
+    toast.classList.add('hidden'); undoPerson=null; scheduleDispatch();
   }, UNDO_SECONDS*1000);
 }
 
@@ -2407,7 +2613,7 @@ function undoDelete() {
   db.ref('queue/'+p.key).set({ name:p.name, ts:p.ts, order:p.order||p.ts });
   if (undoIsNext) {
     statsRef.child('total').transaction(function(v){ return Math.max(0,(v||0)-1); });
-    statsRef.child('days/'+todayKey).transaction(function(v){ return Math.max(0,(v||0)-1); });
+    statsRef.child('days/'+(undoDayKey||_dayKey())).transaction(function(v){ return Math.max(0,(v||0)-1); });
   }
 }
 
@@ -2441,10 +2647,12 @@ function showAdmin() {
   document.getElementById('view-login').classList.remove('show');
   document.getElementById('view-admin').classList.add('show');
   renderAdmin();
+  scheduleDispatch();
 }
 
 function logout() {
   isAdmin=false; loginAttempts=0; loginLocked=false;
+  try { if (ADMIN_EMAIL && firebase.auth && firebase.auth().currentUser) firebase.auth().signOut(); } catch(e) {}
   var inp=document.getElementById('pw-input');
   inp.value=''; inp.disabled=false;
   var btn=document.getElementById('btn-login');
@@ -2458,14 +2666,32 @@ async function tryLogin() {
   if (loginLocked) return;
   var inp=document.getElementById('pw-input');
   var err=document.getElementById('pw-err');
-  var hash = await sha256(inp.value);
+  var ok = false, notice = '';
 
-  if (hash===CORRECT_HASH) {
+  if (ADMIN_EMAIL) {
+    // دخول حقيقي عبر Firebase Authentication (والحماية الفعلية تكون في قواعد قاعدة البيانات)
+    try {
+      if (!firebase.auth) throw { code: 'auth/unavailable' };
+      await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.NONE);
+      await firebase.auth().signInWithEmailAndPassword(ADMIN_EMAIL, inp.value);
+      ok = true;
+    } catch(e) {
+      var code = (e && e.code) || '';
+      if (code === 'auth/too-many-requests') notice = '🔒 محاولات كثيرة — حاول لاحقاً';
+      else if (code === 'auth/network-request-failed' || code === 'auth/unavailable') notice = '⚠️ تعذّر الاتصال — تحقق من الإنترنت';
+    }
+  } else {
+    ok = (await sha256(inp.value)) === CORRECT_HASH;
+  }
+
+  if (ok) {
     isAdmin=true; loginAttempts=0;
     inp.value=''; err.textContent='';
     document.getElementById('btn-login').classList.remove('visible');
     for(var i=0;i<5;i++) document.getElementById('at'+i).classList.remove('used');
     showAdmin();
+  } else if (notice) {
+    err.textContent = notice;
   } else {
     loginAttempts++;
     for(var i=0;i<5;i++) document.getElementById('at'+i).classList.toggle('used', i<loginAttempts);
@@ -2580,8 +2806,26 @@ async function _requireNotifPermission(callback) {
 // ── إرسال Push عبر Netlify Function ──
 function _sendPush(payload) {
   postNotify(payload)
-    .then(function(r){ console.log('Push sent:', r); })
+    .then(function(r){
+      console.log('Push sent:', r);
+      if (r && Array.isArray(r.invalid) && r.invalid.length) _pruneTokens(r.invalid);
+    })
     .catch(function(e){ console.warn('Push error:', e); });
+}
+
+// حذف الرموز التي أبلغ عنها السيرفر أنها ميتة (تطبيق محذوف/رمز منتهٍ) من الاشتراكات
+function _pruneTokens(tokens) {
+  if (!isAdmin) return;
+  tokens.forEach(function(t){ db.ref('generalSubs/' + _safeKey(t)).remove(); });
+  db.ref('subscriptions').once('value').then(function(snap) {
+    var all = snap.val() || {};
+    Object.keys(all).forEach(function(pk) {
+      Object.keys(all[pk] || {}).forEach(function(tk) {
+        var sub = all[pk][tk];
+        if (sub && tokens.indexOf(sub.token) !== -1) db.ref('subscriptions/' + pk + '/' + tk).remove();
+      });
+    });
+  });
 }
 
 // ═══════════════════════════════════════════════
@@ -2604,26 +2848,68 @@ async function toggleGeneralSub() {
   if (generalSubbed) {
     generalSubbed = false;
     _updateGeneralSubBtn();
-    showSnack('🔕 تم إلغاء الاشتراك بإشعارات القائمة');
+    _saveState(); showSnack('🔕 تم إلغاء الاشتراك بإشعارات القائمة');
     if (window._fcmToken) db.ref('generalSubs/' + _safeKey(window._fcmToken)).remove();
     return;
   }
   if (!window._fcmToken) await _initFCM();
   if (!window._fcmToken) { showSnack('⚠️ لم يتم منح الإذن'); return; }
   generalSubbed = true;
-  db.ref('generalSubs/' + _safeKey(window._fcmToken)).set({ token: window._fcmToken, ts: Date.now() });
+  db.ref('generalSubs/' + _safeKey(window._fcmToken)).set({ token: window._fcmToken, ts: serverNow() });
   _updateGeneralSubBtn();
-  showSnack('🔔 ستصلك إشعارات عند كل تحديث في القائمة');
+  _saveState(); showSnack('🔔 ستصلك إشعارات عند كل تحديث في القائمة');
+}
+
+// ── حفظ حالة الزبون محلياً (اسمه + متابعاته) لتبقى بعد إغلاق التطبيق ──
+var _STATE_KEY = 'bt_state_v1';
+function _loadState() {
+  try {
+    var st = JSON.parse(localStorage.getItem(_STATE_KEY) || '{}') || {};
+    if (st.watched && typeof st.watched === 'object') {
+      Object.keys(st.watched).forEach(function(k) {
+        var w = st.watched[k];
+        if (w && typeof w.name === 'string') {
+          watchedKeys[k] = { name: cleanName(w.name), before: Math.max(1, Math.min(10, Number(w.before) || 2)) };
+        }
+      });
+    }
+    generalSubbed = !!st.general;
+    var inp = document.getElementById('search-input');
+    if (inp && st.search) inp.value = cleanName(st.search);
+  } catch(e) {}
+}
+function _saveState() {
+  try {
+    var inp = document.getElementById('search-input');
+    localStorage.setItem(_STATE_KEY, JSON.stringify({
+      watched: watchedKeys, general: generalSubbed, search: inp ? inp.value : ''
+    }));
+  } catch(e) {}
+}
+
+// هل الإذن ممنوح مسبقاً؟ (للاستعادة الصامتة — لا نطلب الإذن من الزبون عند فتح التطبيق)
+async function _notifAlreadyGranted() {
+  try {
+    if (IS_NATIVE) {
+      var p = await window.Capacitor.Plugins.PushNotifications.checkPermissions();
+      return p.receive === 'granted';
+    }
+    return ('Notification' in window) && Notification.permission === 'granted';
+  } catch(e) { return false; }
 }
 
 async function _restoreGeneralSubState() {
   await new Promise(function(r){ setTimeout(r, 2500); });
+  if (!(await _notifAlreadyGranted())) return;
   if (!window._fcmToken) await _initFCM();
   if (!window._fcmToken) return;
   db.ref('generalSubs/' + _safeKey(window._fcmToken)).once('value', function(snap) {
-    if (snap.exists()) { generalSubbed = true; _updateGeneralSubBtn(); }
+    var exists = snap.exists();
+    if (exists !== generalSubbed) { generalSubbed = exists; _updateGeneralSubBtn(); _saveState(); }
   });
 }
+_loadState();
+_updateGeneralSubBtn();
 _restoreGeneralSubState();
 
 function sendGeneralPush(action, name) {
@@ -2658,14 +2944,24 @@ async function confirmReminder() {
   var key = _reminderKey, name = _reminderName, before = _reminderBefore;
   closeReminderModal();
   watchedKeys[key] = { name: name, before: before };
+  _saveState();
   renderPublic();
   if (!window._fcmToken) await _initFCM();
   if (window._fcmToken) {
-    db.ref('subscriptions/' + key + '/' + _safeKey(window._fcmToken)).set({
-      token: window._fcmToken, before: before, ts: Date.now()
-    });
+    var base = 'subscriptions/' + key + '/' + _safeKey(window._fcmToken);
+    db.ref(base).set({ token: window._fcmToken, before: before, ts: serverNow() });
     showSnack('🔔 سيصلك إشعار عندما يتبقى ' + before + (before===1?' دور':' أدوار') + ' قبل ' + name);
+    // إن كان الدور داخل العتبة أصلاً: أخبره الآن وسجّل ذلك كي لا يتكرر الإشعار من جهاز الأدمن
+    var idx = queue.findIndex(function(q){ return q.key === key; });
+    if (idx >= 0 && idx <= before) {
+      db.ref(base + '/notified').set(idx);
+      _fireLocalNotif(
+        idx === 0 ? '✂️ دورك الآن' : '⏳ دورك اقترب!',
+        idx === 0 ? 'تفضّل ' + name : 'بقي ' + idx + (idx===1?' دور':' أدوار') + ' قبل ' + name + ' — استعد 🎉'
+      );
+    }
   } else {
+    delete watchedKeys[key]; _saveState(); renderPublic();
     showSnack('⚠️ لم يُحفظ معرّف الجهاز — أعد المحاولة');
   }
 }
@@ -2674,7 +2970,7 @@ async function toggleWatch(key, name) {
   if (watchedKeys[key]) {
     delete watchedKeys[key]; delete notifiedKeys[key];
     if (window._fcmToken) db.ref('subscriptions/' + key + '/' + _safeKey(window._fcmToken)).remove();
-    showSnack('🔕 تم إلغاء الإشعار لـ ' + name);
+    _saveState(); showSnack('🔕 تم إلغاء الإشعار لـ ' + name);
     renderPublic(); return;
   }
   await _requireNotifPermission(function() {
@@ -2693,25 +2989,16 @@ async function toggleWatch(key, name) {
 var prevQueueLength = null;
 
 function checkWatchedNotifications() {
-  if (!queue.length) return;
+  // الإشعارات نفسها تصل من جهاز الأدمن (dispatchReminders) فتعمل والتطبيق مغلق ولا تتكرر.
+  // هنا فقط ننظّف متابعات من خرجوا من القائمة.
+  if (!_queueLoaded) return;
+  var changed = false;
   Object.keys(watchedKeys).forEach(function(key) {
-    if (notifiedKeys[key]) return;
-    var idx = queue.findIndex(function(q){ return q.key === key; });
-    if (idx < 0) { delete watchedKeys[key]; return; }
-    var before = watchedKeys[key].before || 2;
-    var name   = watchedKeys[key].name;
-    var remaining = idx;
-    if (remaining <= before) {
-      notifiedKeys[key] = true;
-      if (window._fcmToken) {
-        _sendPush({ type: 'reminder', name: name, before: remaining, tokens: [window._fcmToken] });
-      }
-      _fireLocalNotif(
-        '⏳ دورك اقترب!',
-        'بقي ' + remaining + (remaining===1?' دور':' أدوار') + ' قبل ' + name + ' — استعد 🎉'
-      );
+    if (!queue.some(function(q){ return q.key === key; })) {
+      delete watchedKeys[key]; delete notifiedKeys[key]; changed = true;
     }
   });
+  if (changed) _saveState();
 }
 
 async function _fireLocalNotif(title, body) {
@@ -2846,8 +3133,47 @@ function enterSplash() {
 }
 
 // ── HELPERS ───────────────────────────────────────
+// تنقية الأسماء: حذف المحارف الخفية/التحكمية واتجاه النص المتلاعب به وتحديد الطول
+function cleanName(s) {
+  return String(s == null ? '' : s)
+    .replace(/[\u0000-\u001F\u007F​-‏‪-‮⁦-⁩﻿]/g, '')
+    .replace(/\s+/g, ' ').trim().slice(0, MAX_NAME);
+}
+
+// تقدير وقت الانتظار = عدد من قبلك × متوسط مدة الخدمة (يُحسب من ضغطات "التالي")
+function etaText(n) {
+  if (!avgServiceMs || n < 1 || _currentShopStatus !== 'open') return '';
+  var mins = Math.max(5, Math.round(n * avgServiceMs / 60000 / 5) * 5);
+  if (mins > 180) return '';
+  return '<div class="eta-chip">الانتظار المتوقع ≈ <b>' + mins + ' دقيقة</b></div>';
+}
+
+// أزرار الجرس/الحذف/الترتيب بدون onclick مضمّن (الاسم يمر كنص عبر data-* فلا يمكن حقن كود)
+document.addEventListener('click', function(e) {
+  var el = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+  if (!el) return;
+  var act = el.getAttribute('data-act'), key = el.getAttribute('data-key');
+  if      (act === 'watch') toggleWatch(key, el.getAttribute('data-name') || '');
+  else if (act === 'del')   askDelete(key, el.getAttribute('data-name') || '');
+  else if (act === 'up')    moveItem(key, -1);
+  else if (act === 'down')  moveItem(key, 1);
+});
+
+// تحديث نصوص "منذ كذا" كل 30 ثانية بدون إعادة رسم القائمة
+setInterval(function() {
+  document.querySelectorAll('[data-ts]').forEach(function(el) {
+    el.textContent = timeAgo(Number(el.getAttribute('data-ts')));
+  });
+}, 30000);
+
+(function() {
+  var si = document.getElementById('search-input');
+  if (si) si.addEventListener('input', _saveState);
+})();
+
+// ── HELPERS (أصلية) ───────────────────────────────────────
 function esc(s) {
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
 </script>
 </body>
