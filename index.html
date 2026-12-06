@@ -994,6 +994,13 @@
   .splash-card { animation: sheetUp .85s cubic-bezier(.2, 1.08, .3, 1); transition: transform .6s var(--enter); }
 
   /* تسجيل الاسم ذاتياً */
+  .dock-btn[hidden] { display: none !important; }
+  .sa-input { width: 100%; height: 52px; border: 0; border-radius: 18px; padding: 0 16px; font-family: inherit; font-size: 16px; color: var(--text); text-align: right; background: rgba(0,0,0,.28); box-shadow: inset 0 1px 3px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.08); outline: none; }
+  .sa-input:focus { box-shadow: inset 0 1px 3px rgba(0,0,0,.55), inset 0 0 0 1.5px rgba(var(--em-rgb),.6); }
+  .sa-name { font-size: 16px; font-weight: 600; }
+  .sa-rank { display: flex; align-items: baseline; gap: 10px; padding: 10px 22px; border-radius: 20px; background: rgba(var(--em-rgb),.1); box-shadow: inset 0 0 0 1px rgba(var(--em-rgb),.3); }
+  .sa-rank-label { font-size: 13px; color: var(--muted); }
+  .sa-rank-num { font-size: 34px; font-weight: 700; color: var(--em); line-height: 1; }
   .self-add-card { padding: 16px 16px 14px; }
   .self-add-card[hidden], #self-add [hidden] { display: none !important; }
   .self-add-title { font-weight: 600; font-size: 15px; margin-bottom: 2px; }
@@ -1066,6 +1073,51 @@
       <div class="modal-url" id="modal-url-text"></div>
       <button class="btn-copy-url" onclick="copyURL()">نسخ الرابط</button>
       <button class="btn-modal-close" onclick="closeQR()">إغلاق</button>
+    </div>
+  </div>
+
+  <!-- SEARCH MODAL -->
+  <div class="modal-overlay hidden" id="search-modal" onclick="if(event.target===this&&Date.now()-(window._seT||0)>450)closeSearch()">
+    <div class="modal-box" style="max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch">
+      <div class="modal-title">ابحث عن اسمك</div>
+      <div class="search-row-mini">
+        <div class="search-field">
+          <input class="search-input-mini" type="text" id="search-input"
+            placeholder="ابحث عن اسمك..." dir="rtl" maxlength="40" autocomplete="off"
+            enterkeyhint="search"
+            onkeydown="if(event.key==='Enter') searchName()">
+          <button class="search-clear" type="button" onclick="clearSearch()" aria-label="مسح">×</button>
+        </div>
+        <button class="btn-search-mini" onclick="searchName()" title="بحث" aria-label="بحث">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+        </button>
+      </div>
+      <div id="search-result" style="width:100%"></div>
+      <button class="btn-modal-close" onclick="closeSearch()">إغلاق</button>
+    </div>
+  </div>
+
+  <!-- SELF ADD MODAL -->
+  <div class="modal-overlay hidden" id="selfadd-modal" onclick="if(event.target===this&&Date.now()-(window._saT||0)>450)closeSelfAdd()">
+    <div class="modal-box">
+      <div id="sa-form" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:14px">
+        <div class="modal-title">سجّل اسمك بنفسك</div>
+        <div class="modal-sub">اكتب اسمك وسيُضاف إلى آخر القائمة.</div>
+        <input class="sa-input" type="text" id="self-add-input" placeholder="اسمك..." dir="rtl" maxlength="40" autocomplete="off" enterkeyhint="done" onkeydown="if(event.key==='Enter') selfAddName()">
+        <button class="btn-copy-url" onclick="selfAddName()">أضفني إلى القائمة</button>
+        <button class="btn-modal-close" onclick="closeSelfAdd()">إلغاء</button>
+      </div>
+      <div id="sa-done" style="width:100%;display:none;flex-direction:column;align-items:center;gap:14px">
+        <div style="font-size:44px;line-height:1">🎉</div>
+        <div class="modal-title">تهانينا! تم حجز دورك</div>
+        <div class="sa-name" id="sa-name"></div>
+        <div class="sa-rank"><span class="sa-rank-label">ترتيبك</span><span class="sa-rank-num" id="sa-rank">…</span></div>
+        <div class="modal-sub" id="sa-ahead"></div>
+        <div class="modal-sub" style="color:var(--text)">تعال إلى المحل عندما يظهر اسمك في القائمة.</div>
+        <button class="btn-copy-url" onclick="closeSelfAdd()">حسناً</button>
+      </div>
     </div>
   </div>
 
@@ -1396,42 +1448,6 @@
       <!-- شريط حالة المحل للزبائن -->
       <div id="public-status-bar" style="display:none;"></div>
 
-      <!-- البحث: فوق الأسماء مثل محركات البحث -->
-      <section class="search-mini-wrap" id="search-tile">
-        <div class="search-row-mini">
-          <div class="search-field">
-            <input class="search-input-mini" type="text" id="search-input"
-              placeholder="ابحث عن اسمك..." dir="rtl" maxlength="40" autocomplete="off"
-              enterkeyhint="search"
-              onkeydown="if(event.key==='Enter') searchName()">
-            <button class="search-clear" type="button" onclick="clearSearch()" aria-label="مسح">×</button>
-          </div>
-          <button class="btn-search-mini" onclick="searchName()" title="بحث" aria-label="بحث">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-            </svg>
-          </button>
-        </div>
-        <div id="search-result"></div>
-      </section>
-
-      <!-- تسجيل الاسم ذاتياً: يظهر فقط إذا فعّله الحلاق -->
-      <section class="search-mini-wrap self-add-card" id="self-add" hidden>
-        <div id="self-add-form">
-          <div class="self-add-title">سجّل اسمك بنفسك</div>
-          <div class="self-add-hint">اكتب اسمك وسيُضاف إلى آخر القائمة.</div>
-          <div class="search-row-mini">
-            <div class="search-field">
-              <input class="search-input-mini" type="text" id="self-add-input" placeholder="اسمك..." dir="rtl" maxlength="40" autocomplete="off" enterkeyhint="done" onkeydown="if(event.key==='Enter') selfAddName()">
-            </div>
-            <button class="btn-search-mini" onclick="selfAddName()" title="أضفني" aria-label="أضفني">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            </button>
-          </div>
-        </div>
-        <div class="self-add-done" id="self-add-done" hidden></div>
-      </section>
-
       <!-- القائمة: تُرسم من الـJS وتصبح بطاقات مباشرة في الشبكة -->
       <div id="public-list-wrap"></div>
 
@@ -1446,8 +1462,9 @@
     <!-- قائمة عائمة: Liquid Glass -->
     <nav class="dock" id="public-dock" aria-label="التنقل السريع">
       <span class="dock-lens" aria-hidden="true"></span>
-      <button class="dock-btn active" data-dock="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7.5"/><line x1="21" y1="21" x2="16.2" y2="16.2"/></svg><span>بحث</span></button>
-      <button class="dock-btn" data-dock="queue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg><span>القائمة</span></button>
+      <button class="dock-btn active" data-dock="queue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg><span>القائمة</span></button>
+      <button class="dock-btn" data-dock="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7.5"/><line x1="21" y1="21" x2="16.2" y2="16.2"/></svg><span>بحث</span></button>
+      <button class="dock-btn" data-dock="add" id="dock-add" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span id="dock-add-label">أضفني</span></button>
       <button class="dock-btn" data-dock="share"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg><span>مشاركة</span></button>
     </nav>
   </div>
@@ -3098,6 +3115,13 @@ document.addEventListener('change', function (e) {
   if (e.target && e.target.id === 'wheel-val') _wheelCommit();
 });
 
+function openSearch() {
+  window._seT = Date.now();   // تجاهل ضغطة المتصفح التي تلي الفتح مباشرة حتى لا تغلق النافذة
+  document.getElementById('search-modal').classList.remove('hidden');
+  try { searchName(); } catch (e) {}
+  setTimeout(function () { var i = document.getElementById('search-input'); if (i && !i.value) i.focus(); }, 250);
+}
+function closeSearch() { document.getElementById('search-modal').classList.add('hidden'); }
 function clearSearch() {
   var i = document.getElementById('search-input');
   if (!i) return;
@@ -3308,7 +3332,7 @@ function clearSearch() {
   var dock = document.getElementById('public-dock');
   if (dock) {
     var dockBtns = [].slice.call(dock.querySelectorAll('.dock-btn'));
-    var current = 'search';
+    var current = 'queue';
     var byName = function (n) { return dockBtns.filter(function (b) { return b.getAttribute('data-dock') === n; })[0]; };
     var setDock = function (name) {
       current = name;
@@ -3324,12 +3348,17 @@ function clearSearch() {
         spyLock = Date.now() + 1000;
         pressLens(dock);
         if (n === 'search') {
-          window.scrollTo({ top: 0, behavior: smooth });
-          setDock('search');
+          lensTo(dock, b);
+          if (typeof openSearch === 'function') openSearch();
+          setTimeout(function () { lensTo(dock, byName(current)); }, 700);
         } else if (n === 'queue') {
           var first = document.querySelector('.hero-card') || document.querySelector('.queue-list-wrap');
           if (first) first.scrollIntoView({ behavior: smooth, block: 'start' });
           setDock('queue');
+        } else if (n === 'add') {
+          lensTo(dock, b);
+          if (typeof openSelfAdd === 'function') openSelfAdd();
+          setTimeout(function () { lensTo(dock, byName(current)); }, 700);
         } else if (n === 'share') {
           lensTo(dock, b);                       // تقفز العدسة إلى «مشاركة» ثم تعود
           if (typeof openQR === 'function') openQR();
@@ -3347,14 +3376,14 @@ function clearSearch() {
       var y = window.scrollY || document.documentElement.scrollTop || 0;
       var first = document.querySelector('.hero-card') || document.querySelector('.queue-list-wrap');
       var inList = y > 40 && first && first.getBoundingClientRect().top < window.innerHeight * 0.3;
-      var name = inList ? 'queue' : 'search';
+      var name = 'queue';
       if (name !== current) setDock(name);
     }
     window.addEventListener('scroll', function () { if (!spyRaf) spyRaf = requestAnimationFrame(spy); }, { passive: true });
 
     // إخفاء الـDock أثناء الكتابة (لوحة المفاتيح)
     var view = document.getElementById('view-public');
-    view.addEventListener('focusin',  function (e) { if (e.target.matches('input,textarea')) { dock.classList.add('dock-hide'); if (e.target === searchInput) setDock('search'); } });
+    view.addEventListener('focusin',  function (e) { if (e.target.matches('input,textarea')) { dock.classList.add('dock-hide'); } });
     view.addEventListener('focusout', function (e) { if (e.target.matches('input,textarea')) { dock.classList.remove('dock-hide'); setTimeout(spy, 50); } });
 
     // إعادة ضبط موضع العدسة عند الظهور/تغيّر الحجم/تحميل الخطوط
@@ -3730,27 +3759,47 @@ function clearSearch() {
 
 // ── تسجيل الزبائن لأسمائهم بأنفسهم (يتحكم به الحلاق من لوحة «حالة المحل») ──
 function _selfKey() { try { return localStorage.getItem('bt_self') || ''; } catch (e) { return ''; } }
+function _selfPos() {
+  var mine = _selfKey();
+  return mine ? queue.findIndex(function (q) { return q.key === mine; }) : -1;
+}
 function renderSelfAdd() {
-  var box = document.getElementById('self-add');
-  if (!box) return;
+  var btn = document.getElementById('dock-add');
+  if (!btn) return;
   var loaded = typeof _queueLoaded !== 'undefined' && _queueLoaded;
   var on = !!(_settings && _settings.selfAdd);
-  box.hidden = !on || !loaded;
-  if (box.hidden) return;
-  var mine = _selfKey(), pos = mine ? queue.findIndex(function (q) { return q.key === mine; }) : -1;
-  if (mine && pos < 0) { try { localStorage.removeItem('bt_self'); } catch (e) {} }   // تمّت خدمته أو أُزيل: يستطيع التسجيل من جديد
-  document.getElementById('self-add-form').hidden = pos >= 0;
-  var done = document.getElementById('self-add-done');
-  done.hidden = pos < 0;
-  if (pos >= 0) done.textContent = pos === 0 ? '✂️ دورك الآن — تفضّل!' : '✅ أنت في القائمة — ترتيبك ' + (pos + 1);
+  btn.hidden = !on || !loaded;
+  var mine = _selfKey(), pos = _selfPos();
+  if (mine && pos < 0 && loaded) { try { localStorage.removeItem('bt_self'); } catch (e) {} mine = ''; }   // تمّت خدمته أو أُزيل: يستطيع التسجيل من جديد
+  var lbl = document.getElementById('dock-add-label');
+  if (lbl) lbl.textContent = pos >= 0 ? 'دورك ' + (pos + 1) : 'أضفني';
+  var modal = document.getElementById('selfadd-modal');
+  if (modal && !modal.classList.contains('hidden')) renderSelfModal();
 }
+function renderSelfModal() {
+  var pos = _selfPos(), joined = pos >= 0;
+  document.getElementById('sa-form').style.display = joined ? 'none' : 'flex';
+  document.getElementById('sa-done').style.display = joined ? 'flex' : 'none';
+  if (!joined) return;
+  document.getElementById('sa-name').textContent = queue[pos].name;
+  document.getElementById('sa-rank').textContent = pos + 1;
+  document.getElementById('sa-ahead').textContent = pos === 0 ? 'دورك الآن — تفضّل!' : (pos === 1 ? 'شخص واحد قبلك' : 'قبلك ' + pos + ' أشخاص');
+}
+function openSelfAdd() {
+  if (!_settings.selfAdd) return;
+  window._saT = Date.now();   // تجاهل ضغطة المتصفح التي تلي الفتح مباشرة حتى لا تغلق النافذة
+  renderSelfModal();
+  document.getElementById('selfadd-modal').classList.remove('hidden');
+  if (_selfPos() < 0) setTimeout(function () { var i = document.getElementById('self-add-input'); if (i) i.focus(); }, 250);
+}
+function closeSelfAdd() { document.getElementById('selfadd-modal').classList.add('hidden'); }
 function selfAddName() {
   if (!_settings.selfAdd) return;
   var inp = document.getElementById('self-add-input');
   var name = cleanName(inp.value);
   if (!name) { inp.focus(); return; }
   var mine = _selfKey();
-  if (mine && queue.some(function (q) { return q.key === mine; })) return;
+  if (mine && queue.some(function (q) { return q.key === mine; })) { renderSelfModal(); return; }
   var last = 0; try { last = Number(localStorage.getItem('bt_self_ts')) || 0; } catch (e) {}
   if (Date.now() - last < 45000) { showSnack('⏳ انتظر قليلاً قبل المحاولة مرة أخرى'); return; }
   var n = normName(name);
@@ -3759,9 +3808,10 @@ function selfAddName() {
   var ref = qRef.push({ name: name, ts: order, order: order, self: true });
   try { localStorage.setItem('bt_self', ref.key); localStorage.setItem('bt_self_ts', String(Date.now())); } catch (e) {}
   inp.value = ''; inp.blur();
-  showSnack('✅ تمت إضافتك إلى القائمة');
+  renderSelfModal();
   ref.catch(function () {
     try { localStorage.removeItem('bt_self'); localStorage.removeItem('bt_self_ts'); } catch (e) {}
+    closeSelfAdd();
     showSnack('⚠️ تعذّرت الإضافة، حاول لاحقاً');
     renderSelfAdd();
   });
