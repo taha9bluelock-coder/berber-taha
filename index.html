@@ -993,6 +993,35 @@
   /* نافذة الترحيب: ارتفاع هادئ بتجاوز خفيف بدل نطّة قوية */
   .splash-card { animation: sheetUp .85s cubic-bezier(.2, 1.08, .3, 1); transition: transform .6s var(--enter); }
 
+  /* ───── الحصيلة ───── */
+  .money-body { display: flex; flex-direction: column; gap: 12px; }
+  .money-body .tile { padding: 16px; }
+  .m-price-row { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
+  .m-price-input { flex: 1; min-width: 0; height: 50px; padding: 0 18px; border: 0; outline: none; border-radius: 999px; font-family: inherit; font-size: 18px; font-weight: 600; color: var(--text); text-align: right; background: rgba(0,0,0,.3); box-shadow: inset 0 1px 3px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.07); }
+  .m-price-input:focus { box-shadow: inset 0 1px 3px rgba(0,0,0,.55), inset 0 0 0 1.5px rgba(var(--em-rgb),.6); }
+  .m-cur { font-size: 15px; font-weight: 600; color: var(--muted); }
+  .m-price-save { height: 46px; padding: 0 20px; border-radius: 999px; font-size: 14px; border: 0; cursor: pointer; font-family: inherit; font-weight: 600; color: var(--on-em); background: linear-gradient(180deg, var(--em-hi), var(--em-lo)); }
+  .m-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .m-card { text-align: center; display: flex; flex-direction: column; gap: 4px; }
+  .m-card .m-lbl { font-size: 13px; color: var(--muted); }
+  .m-card .m-inc { font-size: 24px; font-weight: 700; color: var(--em); font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .m-card .m-inc small { font-size: 13px; font-weight: 600; color: var(--muted); margin-right: 4px; }
+  .m-card .m-cnt { font-size: 13px; color: var(--text); }
+  .m-sec-title { font-size: 15px; font-weight: 600; margin: 6px 4px 0; }
+  .m-list { display: flex; flex-direction: column; gap: 6px; padding: 6px !important; }
+  .m-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: var(--r-in); cursor: pointer; background: rgba(255,255,255,.03); border: 0; font-family: inherit; color: var(--text); width: 100%; text-align: right; font-size: 14px; }
+  .m-row.sel { background: rgba(var(--em-rgb),.1); box-shadow: inset 0 0 0 1px rgba(var(--em-rgb),.35); }
+  .m-row .m-r-a { font-weight: 600; }
+  .m-row .m-r-b { color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+  .m-row .m-r-b b { color: var(--em); font-weight: 600; }
+  .m-names { padding: 4px 14px 10px; display: flex; flex-direction: column; gap: 6px; }
+  .m-name-line { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--muted); }
+  .m-name-line span:first-child { color: var(--text); }
+  .m-empty { padding: 16px; text-align: center; color: var(--muted); font-size: 13px; }
+  .m-pdf { width: 100%; height: 54px; border: 0; border-radius: 22px; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; color: var(--on-em); background: linear-gradient(180deg, var(--em-hi), var(--em-lo)); }
+  .m-pdf:disabled { opacity: .55; cursor: default; }
+  .m-note { font-size: 12px; color: var(--muted); line-height: 1.7; padding: 0 6px; }
+
   /* تسجيل الاسم ذاتياً */
   .dock-btn[hidden] { display: none !important; }
   .sa-input { width: 100%; height: 52px; border: 0; border-radius: 18px; padding: 0 16px; font-family: inherit; font-size: 16px; color: var(--text); text-align: right; background: rgba(0,0,0,.28); box-shadow: inset 0 1px 3px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.08); outline: none; }
@@ -1537,6 +1566,10 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
         المظهر
       </button>
+      <button class="admin-tab" id="tab-money" onclick="switchAdminTab('money')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        الحصيلة
+      </button>
     </div>
     <div class="admin-tab-panels">
       <!-- تاب الزبائن -->
@@ -1639,6 +1672,30 @@
             <div class="look-hint">يشمل صاحب الدور الحالي. الباقون يظهرون عند البحث بالاسم.</div>
             <div class="chips" id="visible-chips"></div>
           </div>
+        </div>
+      </div>
+      <!-- تاب الحصيلة -->
+      <div class="admin-panel" id="panel-money">
+        <div class="admin-body money-body">
+          <div class="tile">
+            <div class="look-title">سعر الحلاقة</div>
+            <div class="look-hint">يُطبَّق على كل زبون حتى تغيّره. المدخول القديم لا يتغيّر.</div>
+            <div class="m-price-row">
+              <input class="m-price-input" id="m-price" type="text" inputmode="numeric" dir="rtl" placeholder="مثال: 300" autocomplete="off" onkeydown="if(event.key==='Enter') savePrice()">
+              <span class="m-cur">دج</span>
+              <button class="m-price-save" onclick="savePrice()">حفظ</button>
+            </div>
+          </div>
+          <div class="m-cards">
+            <div class="tile m-card"><span class="m-lbl">اليوم</span><span class="m-inc" id="m-today-inc">0<small>دج</small></span><span class="m-cnt" id="m-today-cnt">0 زبون</span></div>
+            <div class="tile m-card"><span class="m-lbl" id="m-month-lbl">هذا الشهر</span><span class="m-inc" id="m-month-inc">0<small>دج</small></span><span class="m-cnt" id="m-month-cnt">0 زبون</span></div>
+          </div>
+          <div class="m-sec-title">الأشهر</div>
+          <div class="tile m-list" id="m-months"></div>
+          <div class="m-sec-title" id="m-days-title">الأيام</div>
+          <div class="tile m-list" id="m-days"></div>
+          <button class="m-pdf" id="m-pdf-btn" onclick="downloadMonthPDF()">تحميل تقرير الشهر PDF</button>
+          <div class="m-note">الأيام التي قبل تفعيل الحصيلة تظهر بالعدد فقط، بلا أسماء ولا مدخول.</div>
         </div>
       </div>
     </div><!-- /admin-tab-panels -->
@@ -2234,6 +2291,7 @@ function nextPerson() {
   db.ref('queue/'+person.key).remove();
   statsRef.child('total').transaction(function(v){ return (v||0)+1; });
   statsRef.child('days/'+dk).transaction(function(v){ return (v||0)+1; });
+  try { undoLedger = recordLedger(dk, person.name, now); } catch (e) { undoLedger = null; }
   // متوسط مدة الخدمة = الفارق بين نقرتَي "التالي" المتتاليتين (بين دقيقة و90 دقيقة)
   statsRef.child('svc').transaction(function(v) {
     v = v || {};
@@ -2338,7 +2396,7 @@ function confirmDelete() {
 }
 
 // ── UNDO TOAST ────────────────────────────────────
-var undoTimer=null, undoPerson=null, undoIsNext=false, UNDO_SECONDS=5, undoDayKey=null;
+var undoTimer=null, undoPerson=null, undoIsNext=false, UNDO_SECONDS=5, undoDayKey=null, undoLedger=null;
 
 function showUndoToast(person, isNext) {
   undoPerson=person; undoIsNext=isNext;
@@ -2367,6 +2425,8 @@ function undoDelete() {
   if (undoIsNext) {
     statsRef.child('total').transaction(function(v){ return Math.max(0,(v||0)-1); });
     statsRef.child('days/'+(undoDayKey||_dayKey())).transaction(function(v){ return Math.max(0,(v||0)-1); });
+    try { if (undoLedger) revertLedger(undoLedger); } catch (e) {}
+    undoLedger = null;
   }
 }
 
@@ -2819,7 +2879,8 @@ function showSnack(msg) {
 
 // ── ADMIN TABS ────────────────────────────────────────
 function switchAdminTab(tab) {
-  ['queue','status','look'].forEach(function(t) {
+  if (tab === 'money' && typeof initMoney === 'function') initMoney();
+  ['queue','status','look','money'].forEach(function(t) {
     document.getElementById('tab-' + t).classList.toggle('active', t === tab);
     document.getElementById('panel-' + t).classList.toggle('active', t === tab);
   });
@@ -3816,6 +3877,226 @@ function selfAddName() {
     renderSelfAdd();
   });
 }
+
+// ═══════════════════════════════════════════════
+// الحصيلة: السعر + سجل الزبائن + المدخول اليومي والشهري + تقرير PDF
+//   adminData/price            سعر الحلاقة الحالي
+//   adminData/income/<يوم>     مجموع مدخول اليوم
+//   ledger/<يوم>/<id>          {name, ts, price} لكل زبون
+// ═══════════════════════════════════════════════
+var MONTHS_AR = ['جانفي','فيفري','مارس','أفريل','ماي','جوان','جويلية','أوت','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+var DAYS_AR = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+var _price = 0, _mDays = {}, _mInc = {}, _mSel = '', _mLedger = {}, _mLedgerKey = '', _mLedgerRef = null, _mBound = false, _mOpen = '';
+
+function fmtMoney(n) { return String(Math.round(Number(n) || 0)); }   // أرقام ملتصقة بلا فاصل آلاف
+function _mk(dk) { return String(dk).slice(0, 6); }
+function _dkDate(dk) { return new Date(Number(dk.slice(0, 4)), Number(dk.slice(4, 6)) - 1, Number(dk.slice(6, 8))); }
+function _dkLabel(dk) { var d = _dkDate(dk); return DAYS_AR[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS_AR[d.getMonth()]; }
+function _mkLabel(mk) { return MONTHS_AR[Number(mk.slice(4, 6)) - 1] + ' ' + mk.slice(0, 4); }
+function _arCust(n) { return n === 1 ? 'زبون واحد' : (n === 2 ? 'زبونان' : (n >= 3 && n <= 10 ? n + ' زبائن' : n + ' زبون')); }
+function _hhmm(ts) { var d = new Date(ts); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+function _toDigits(str) {
+  return String(str || '').replace(/[٠-٩]/g, function (c) { return c.charCodeAt(0) - 1632; }).replace(/[۰-۹]/g, function (c) { return c.charCodeAt(0) - 1776; });
+}
+
+// يُستدعى من nextPerson: يسجّل الزبون بسعر اليوم ويضيفه لمجموع اليوم
+function recordLedger(dk, name, ts) {
+  var pr = _price || 0;
+  var ref = db.ref('ledger/' + dk).push({ name: name, ts: ts, price: pr });
+  ref.catch(function () {});
+  db.ref('adminData/income/' + dk).transaction(function (v) { return (v || 0) + pr; });
+  return { dk: dk, key: ref.key, price: pr };
+}
+function revertLedger(l) {
+  db.ref('ledger/' + l.dk + '/' + l.key).remove();
+  db.ref('adminData/income/' + l.dk).transaction(function (v) { return Math.max(0, (v || 0) - l.price); });
+}
+
+function initMoneyAdmin() {            // عند دخول الحلاق: تحميل السعر
+  db.ref('adminData/price').on('value', function (s) {
+    _price = Number(s.val()) || 0;
+    var inp = document.getElementById('m-price');
+    if (inp && document.activeElement !== inp) inp.value = _price ? String(_price) : '';
+  });
+}
+function savePrice() {
+  var inp = document.getElementById('m-price');
+  var v = Math.floor(Number(_toDigits(inp.value).replace(/[^\d]/g, '')));
+  if (!isFinite(v) || v <= 0 || v > 1000000) { showSnack('⚠️ اكتب سعراً صحيحاً'); return; }
+  db.ref('adminData/price').set(v)
+    .then(function () { showSnack('✅ تم حفظ السعر: ' + fmtMoney(v) + ' دج'); inp.blur(); })
+    .catch(function () { showSnack('⚠️ لم يُحفظ — تحقق من قواعد Firebase'); });
+}
+
+function initMoney() {
+  if (!_mBound) {
+    _mBound = true;
+    _mSel = _mk(_dayKey());
+    statsRef.child('days').on('value', function (s) { _mDays = s.val() || {}; renderMoney(); });
+    db.ref('adminData/income').on('value', function (s) { _mInc = s.val() || {}; renderMoney(); });
+    setInterval(function () { if (document.getElementById('panel-money').classList.contains('active')) renderMoney(); }, 60000);
+  }
+  bindLedger(_mSel);
+  renderMoney();
+}
+function bindLedger(mk) {
+  if (_mLedgerKey === mk && _mLedgerRef) return;
+  if (_mLedgerRef) _mLedgerRef.off();
+  _mLedgerKey = mk; _mLedger = {};
+  _mLedgerRef = db.ref('ledger').orderByKey().startAt(mk + '00').endAt(mk + '99');
+  _mLedgerRef.on('value', function (s) { _mLedger = s.val() || {}; renderMoney(); });
+}
+function _ledgerList(dk) {
+  var o = _mLedger[dk] || {};
+  return Object.keys(o).map(function (k) { return o[k]; }).filter(function (x) { return x && typeof x === 'object'; })
+    .sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); });
+}
+function _monthTotals() {
+  var t = {};
+  Object.keys(_mDays).forEach(function (dk) { var m = _mk(dk); (t[m] = t[m] || { c: 0, i: 0 }).c += Number(_mDays[dk]) || 0; });
+  Object.keys(_mInc).forEach(function (dk) { var m = _mk(dk); (t[m] = t[m] || { c: 0, i: 0 }).i += Number(_mInc[dk]) || 0; });
+  return t;
+}
+function selectMonth(mk) { _mSel = mk; _mOpen = ''; bindLedger(mk); renderMoney(); }
+function toggleDay(dk) { _mOpen = (_mOpen === dk ? '' : dk); renderMoney(); }
+
+function renderMoney() {
+  if (!document.getElementById('m-months')) return;
+  var today = _dayKey(), curM = _mk(today), mt = _monthTotals();
+  if (!mt[curM]) mt[curM] = { c: 0, i: 0 };
+  var td = Number(_mDays[today]) || 0, ti = Number(_mInc[today]) || 0;
+  document.getElementById('m-today-inc').innerHTML = fmtMoney(ti) + '<small>دج</small>';
+  document.getElementById('m-today-cnt').textContent = _arCust(td);
+  document.getElementById('m-month-lbl').textContent = MONTHS_AR[Number(curM.slice(4, 6)) - 1];
+  document.getElementById('m-month-inc').innerHTML = fmtMoney(mt[curM].i) + '<small>دج</small>';
+  document.getElementById('m-month-cnt').textContent = _arCust(mt[curM].c);
+
+  var months = Object.keys(mt).sort().reverse();
+  document.getElementById('m-months').innerHTML = months.map(function (m) {
+    return '<button class="m-row' + (m === _mSel ? ' sel' : '') + '" onclick="selectMonth(\'' + m + '\')">' +
+      '<span class="m-r-a">' + _mkLabel(m) + '</span><span class="m-r-b">' + _arCust(mt[m].c) + ' · <b>' + fmtMoney(mt[m].i) + ' دج</b></span></button>';
+  }).join('');
+
+  document.getElementById('m-days-title').textContent = 'أيام ' + _mkLabel(_mSel);
+  var dks = {};
+  Object.keys(_mDays).concat(Object.keys(_mInc)).forEach(function (dk) { if (_mk(dk) === _mSel) dks[dk] = 1; });
+  var list = Object.keys(dks).sort().reverse(), box = document.getElementById('m-days');
+  if (!list.length) { box.innerHTML = '<div class="m-empty">لا توجد بيانات لهذا الشهر</div>'; return; }
+  box.innerHTML = list.map(function (dk) {
+    var c = Number(_mDays[dk]) || 0, inc = Number(_mInc[dk]) || 0;
+    var h = '<button class="m-row' + (_mOpen === dk ? ' sel' : '') + '" onclick="toggleDay(\'' + dk + '\')"><span class="m-r-a">' + _dkLabel(dk) +
+      '</span><span class="m-r-b">' + _arCust(c) + ' · <b>' + fmtMoney(inc) + ' دج</b></span></button>';
+    if (_mOpen === dk) {
+      var L = _ledgerList(dk);
+      h += '<div class="m-names">' + (L.length ? L.map(function (x) {
+        return '<div class="m-name-line"><span>' + esc(x.name || '—') + '</span><span>' + _hhmm(x.ts) + ' · ' + fmtMoney(x.price) + ' دج</span></div>';
+      }).join('') : '<div class="m-name-line"><span>الأسماء غير متوفرة لهذا اليوم</span></div>') + '</div>';
+    }
+    return h;
+  }).join('');
+}
+
+// ── تقرير PDF شهري ──
+function _loadScript(url) {
+  return new Promise(function (res, rej) {
+    var sc = document.createElement('script'); sc.src = url; sc.onload = res; sc.onerror = function () { rej(new Error('load')); };
+    document.head.appendChild(sc);
+  });
+}
+async function _ensurePdfLibs() {
+  if (!window.html2canvas) await _loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+  if (!(window.jspdf && window.jspdf.jsPDF)) await _loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+}
+function _reportPages(mk) {
+  var dks = {};
+  Object.keys(_mDays).concat(Object.keys(_mInc), Object.keys(_mLedger)).forEach(function (dk) { if (_mk(dk) === mk) dks[dk] = 1; });
+  var days = Object.keys(dks).sort(), items = [], totC = 0, totI = 0;
+  days.forEach(function (dk) {
+    var L = _ledgerList(dk), c = Number(_mDays[dk]) || L.length, inc = Number(_mInc[dk]) || 0;
+    totC += c; totI += inc;
+    items.push({ t: 'day', label: _dkLabel(dk), c: c, i: inc });
+    if (L.length) L.forEach(function (x, n) { items.push({ t: 'cust', n: n + 1, name: x.name || '—', time: _hhmm(x.ts), price: x.price }); });
+    else items.push({ t: 'note', text: 'الأسماء غير متوفرة لهذا اليوم' });
+  });
+  var pages = [], cur = [], cap = 20;
+  items.forEach(function (it) {
+    if (it.t === 'day' && cur.length >= cap - 3) { pages.push(cur); cur = []; cap = 30; }
+    else if (cur.length >= cap) { pages.push(cur); cur = []; cap = 30; }
+    cur.push(it);
+  });
+  pages.push(cur);
+  return { pages: pages, totC: totC, totI: totI };
+}
+function _reportEl(mk, rp, idx) {
+  var el = document.createElement('div');
+  el.setAttribute('dir', 'rtl');
+  el.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;height:1123px;background:#fff;color:#111;padding:48px 52px;box-sizing:border-box;font-family:\'IBM Plex Sans Arabic\',system-ui,sans-serif;direction:rtl;letter-spacing:0;overflow:hidden';
+  var h = '';
+  if (idx === 0) {
+    h += '<div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #1b9e5a;padding-bottom:14px;margin-bottom:16px">' +
+      '<div><div style="font-size:26px;font-weight:700">تقرير ' + _mkLabel(mk) + '</div><div style="font-size:14px;color:#555;margin-top:4px">Berber Taha</div></div>' +
+      '<div style="font-size:12px;color:#777">' + new Date().getDate() + '/' + (new Date().getMonth() + 1) + '/' + new Date().getFullYear() + '</div></div>' +
+      '<div style="display:flex;gap:14px;margin-bottom:18px">' +
+      '<div style="flex:1;background:#f1f7f3;border-radius:12px;padding:12px 16px"><div style="font-size:12px;color:#666">عدد الزبائن</div><div style="font-size:22px;font-weight:700">' + rp.totC + '</div></div>' +
+      '<div style="flex:1;background:#f1f7f3;border-radius:12px;padding:12px 16px"><div style="font-size:12px;color:#666">المدخول</div><div style="font-size:22px;font-weight:700;color:#1b9e5a">' + fmtMoney(rp.totI) + ' دج</div></div></div>';
+  } else {
+    h += '<div style="font-size:13px;color:#777;border-bottom:1px solid #ddd;padding-bottom:8px;margin-bottom:12px">تقرير ' + _mkLabel(mk) + ' — Berber Taha</div>';
+  }
+  rp.pages[idx].forEach(function (it) {
+    if (it.t === 'day') h += '<div style="display:flex;justify-content:space-between;background:#e6efe9;border-radius:8px;padding:8px 12px;margin-top:8px;font-size:14px;font-weight:700"><span>' + it.label + '</span><span>' + _arCust(it.c) + ' · ' + fmtMoney(it.i) + ' دج</span></div>';
+    else if (it.t === 'cust') h += '<div style="display:flex;justify-content:space-between;padding:5px 12px;font-size:13px;border-bottom:1px solid #eee"><span>' + it.n + '. ' + esc(it.name) + '</span><span style="color:#555">' + it.time + ' · ' + fmtMoney(it.price) + ' دج</span></div>';
+    else h += '<div style="padding:5px 12px;font-size:12px;color:#888">' + it.text + '</div>';
+  });
+  if (idx === rp.pages.length - 1) h += '<div style="margin-top:18px;border-top:3px solid #1b9e5a;padding-top:10px;display:flex;justify-content:space-between;font-size:16px;font-weight:700"><span>المجموع: ' + _arCust(rp.totC) + '</span><span style="color:#1b9e5a">' + fmtMoney(rp.totI) + ' دج</span></div>';
+  h += '<div style="position:absolute;bottom:22px;left:0;right:0;text-align:center;font-size:11px;color:#999">' + (idx + 1) + ' / ' + rp.pages.length + '</div>';
+  el.innerHTML = h;
+  return el;
+}
+async function _savePdf(pdf, fname) {
+  var P = window.Capacitor && window.Capacitor.Plugins;
+  var b64 = pdf.output('datauristring').split(',')[1];
+  if (IS_NATIVE && P && P.Filesystem && P.Share) {                // تطبيق Android: حفظ ثم مشاركة/فتح
+    var w = await P.Filesystem.writeFile({ path: fname, data: b64, directory: 'CACHE' });
+    await P.Share.share({ title: fname, url: w.uri, dialogTitle: 'حفظ التقرير' });
+    return;
+  }
+  var blob = pdf.output('blob');
+  try {
+    var f = new File([blob], fname, { type: 'application/pdf' });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: fname }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = fname;
+  document.body.appendChild(a); a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+}
+async function downloadMonthPDF() {
+  var btn = document.getElementById('m-pdf-btn');
+  if (btn.disabled) return;
+  var mk = _mSel;
+  btn.disabled = true; btn.textContent = 'جارٍ تجهيز التقرير...';
+  try {
+    await _ensurePdfLibs();
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    var rp = _reportPages(mk), pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+    for (var i = 0; i < rp.pages.length; i++) {
+      var el = _reportEl(mk, rp, i); document.body.appendChild(el);
+      var cv = await window.html2canvas(el, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
+      el.remove();
+      if (i) pdf.addPage();
+      pdf.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 210, 297);
+    }
+    await _savePdf(pdf, 'Berber-Taha-' + mk.slice(0, 4) + '-' + mk.slice(4, 6) + '.pdf');
+    showSnack('✅ تم تجهيز التقرير');
+  } catch (e) {
+    showSnack('⚠️ تعذّر إنشاء PDF — تحقق من الإنترنت');
+  }
+  btn.disabled = false; btn.textContent = 'تحميل تقرير الشهر PDF';
+}
+(function () {
+  var _sa = showAdmin;
+  showAdmin = function () { var r = _sa.apply(this, arguments); try { initMoneyAdmin(); } catch (e) {} return r; };
+})();
 (function () {
   var _rp = renderPublic;
   renderPublic = function () { var r = _rp.apply(this, arguments); try { renderSelfAdd(); } catch (e) {} return r; };
