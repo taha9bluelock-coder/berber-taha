@@ -1006,6 +1006,33 @@
   /* mid: النوافذ والبطاقة الترحيبية بتمويه أخف، وخلفية النافذة تتلاشى بلا تمويه متحرك */
   html.mid .splash-card, html.mid .modal-box, html.mid .confirm-box { -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
   html.mid .modal-overlay, html.mid .confirm-overlay { animation: fadeIn .25s ease; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+
+  /* ═══════════════════════════════════════════════════════════════
+     وضع التطبيق (html.native — داخل WebView): نفس الشكل بتكلفة رسم أقل
+     ═══════════════════════════════════════════════════════════════ */
+  /* لا تمويه للخلفية إطلاقاً: هو أثقل ما في الـWebView، والأسطح التي كانت تعتمد عليه تصبح أعتم قليلاً */
+  html.native *, html.native *::before, html.native *::after {
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  }
+  html.native { --bt-blur: 0px; overscroll-behavior: none; }
+  html.native :is(.splash-card, .modal-box, .confirm-box, .undo-toast, .snack) {
+    background: linear-gradient(155deg, #1b201d, #121513);
+  }
+  html.native .modal-overlay, html.native .confirm-overlay { background: rgba(3,5,4,.78); }
+  html.native .morph-scrim { background: rgba(3,5,4,.7); }
+  html.native #splash-overlay {
+    background: radial-gradient(520px 380px at 85% 8%, rgba(var(--em-rgb),.10), transparent 70%), rgba(4,6,5,.84);
+  }
+  html.native #splash-overlay.hiding .splash-card { filter: none; }
+  html.native .splash-card { transition: transform .5s var(--ease); }
+  /* دخول البطاقات: شفافية + انزلاق فقط (بلا filter) */
+  html.native #view-public :is(.tile-brand, #public-status-bar, .search-mini-wrap, .btn-general-sub),
+  html.native #view-public.vt-dyn :is(.hero-card, .queue-list-wrap, .more-waiting),
+  html.native #view-admin .admin-header { animation-name: btInSoft; }
+  /* العدسة تتحرك بالمعالج الرسومي فقط */
+  html.native .dock-lens { will-change: transform; }
+  /* حبيبات الخلفية تُلغى والبقع الضوئية تبقى طبقة ثابتة واحدة */
+  html.native body::before { will-change: auto; transform: translateZ(0); }
 </style>
 </head>
 <body>
@@ -1605,6 +1632,29 @@ const ADMIN_EMAIL = '';
 // ── نسخة التطبيق (Android / Capacitor) ───────────
 // true فقط عند التشغيل داخل التطبيق، وعلى الموقع العادي يبقى السلوك كما هو
 const IS_NATIVE = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+// وضع التطبيق (native): نفس الشكل الزجاجي لكن بلا ما يُرهق الـWebView (تمويه الخلفية، فلتر blur في الحركات، تتبّع الميلان واللمس).
+// للرجوع إلى التأثيرات الكاملة داخل التطبيق: localStorage.setItem('btFx','full')
+try {
+  if (IS_NATIVE && localStorage.getItem('btFx') !== 'full') document.documentElement.classList.add('native');
+} catch(e) { if (IS_NATIVE) document.documentElement.classList.add('native'); }
+// الحركات التي تستعمل filter/backdrop-filter تُعاد رسمها على المعالج في كل إطار؛ نحذف هاتين الخاصيتين من كل @keyframes (تبقى الشفافية والحركة)
+(function stripHeavyKeyframes() {
+  var R = document.documentElement;
+  if (!R.classList.contains('native') && !R.classList.contains('lite')) return;
+  try {
+    for (var i = 0; i < document.styleSheets.length; i++) {
+      var rules; try { rules = document.styleSheets[i].cssRules; } catch (e) { continue; }
+      for (var j = 0; j < rules.length; j++) {
+        var kf = rules[j];
+        if (!(window.CSSKeyframesRule && kf instanceof CSSKeyframesRule)) continue;
+        for (var k = 0; k < kf.cssRules.length; k++) {
+          var st = kf.cssRules[k].style;
+          st.removeProperty('filter'); st.removeProperty('backdrop-filter'); st.removeProperty('-webkit-backdrop-filter');
+        }
+      }
+    }
+  } catch (e) {}
+})();
 // أجهزة ضعيفة: تعطيل التمويه والحركات الثقيلة تلقائياً
 try {
   if ((navigator.deviceMemory && navigator.deviceMemory <= 4) ||
@@ -1617,7 +1667,7 @@ try {
 try {
   var _R = document.documentElement, _fx2 = localStorage.getItem('btFx');
   if (_fx2 === 'mid' || (_fx2 !== 'full' && localStorage.getItem('btMid') === '1')) _R.classList.add('mid');
-  if (_fx2 !== 'full' && !_R.classList.contains('mid')) {
+  if (_fx2 !== 'full' && !IS_NATIVE && !_R.classList.contains('mid')) {
     window.addEventListener('scroll', function () {
       var n = 0, slow = 0, last = 0;
       (function tick(ts) {
@@ -3034,7 +3084,7 @@ function clearSearch() {
 (function () {
   var root    = document.documentElement;
   var reduce  = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var isLite  = function () { return root.classList.contains('lite'); };
+  var isLite  = function () { return root.classList.contains('lite') || root.classList.contains('native'); };
 
   // ── اهتزاز خفيف عند اللمس (تطبيق Capacitor أو متصفح يدعم vibrate) ──
   var _lastHaptic = 0;
@@ -3355,7 +3405,7 @@ function clearSearch() {
 (function () {
   var root   = document.documentElement;
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var isLite = function () { return root.classList.contains('lite'); };
+  var isLite = function () { return root.classList.contains('lite') || root.classList.contains('native'); };
   var $      = function (id) { return document.getElementById(id); };
 
   // ── الإضاءة المحيطة (تُستعمل في Specular وتُستدعى من أماكن أخرى) ──
@@ -3618,8 +3668,9 @@ function clearSearch() {
       var dx = prev.txt.right - nt.right, dy = (prev.txt.top + prev.txt.height / 2) - (nt.top + nt.height / 2);
       nameEl.style.transformOrigin = 'right center';
       nameEl.animate([
-        { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + s + ')', opacity: 0.55, filter: 'blur(' + blurPx + 'px)' },
-        { transform: 'none', opacity: 1, filter: 'blur(0px)' }
+        blurPx ? { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + s + ')', opacity: 0.55, filter: 'blur(' + blurPx + 'px)' }
+               : { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + s + ')', opacity: 0.55 },
+        blurPx ? { transform: 'none', opacity: 1, filter: 'blur(0px)' } : { transform: 'none', opacity: 1 }
       ], { duration: 640, easing: 'cubic-bezier(.34,1.2,.64,1)' });
       hero.setAttribute('data-flip', '1');
     }
@@ -3632,8 +3683,9 @@ function clearSearch() {
         if (Math.abs(dyr) > 1) row.animate([{ transform: 'translateY(' + dyr + 'px)' }, { transform: 'none' }], { duration: 520, easing: ease });
       } else {
         row.animate([
-          { opacity: 0, transform: 'translateY(12px) scale(.97)', filter: 'blur(' + (blurPx * 2) + 'px)' },
-          { opacity: 1, transform: 'none', filter: 'blur(0px)' }
+          blurPx ? { opacity: 0, transform: 'translateY(12px) scale(.97)', filter: 'blur(' + (blurPx * 2) + 'px)' }
+                 : { opacity: 0, transform: 'translateY(12px) scale(.97)' },
+          blurPx ? { opacity: 1, transform: 'none', filter: 'blur(0px)' } : { opacity: 1, transform: 'none' }
         ], { duration: 520, easing: ease });
       }
     });

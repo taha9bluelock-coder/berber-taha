@@ -1,7 +1,7 @@
 """Runs in CI right after `npx cap add android`:
 builds the app icon / splash from mascot.png, makes the notification icon, patches the manifest and
 styles (full screen, camera cut-out), and copies google-services.json (if you added it)."""
-import glob, math, os, shutil
+import glob, math, os, re, shutil
 from PIL import Image, ImageDraw, ImageFilter
 
 RES = "android/app/src/main/res"
@@ -165,6 +165,65 @@ if "windowLayoutInDisplayCutoutMode" not in open(sp).read():
         <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
         <item name="android:windowBackground">@color/splash_background</item>""")
     open(sp, "w").write(s)
+
+# smoothness: many phones keep apps that are not whitelisted at 60 Hz even though Chrome gets 120 Hz.
+# MainActivity asks Android for the highest refresh rate at the current resolution (safe: wrapped in try/catch,
+# and the patch is skipped if MainActivity was customised).
+HRR_IMPORTS = """import android.os.Build;
+import android.os.Bundle;
+import android.view.Display;
+import android.view.Window;
+import android.view.WindowManager;
+"""
+HRR_CLASS = """public class MainActivity extends BridgeActivity {
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        requestHighRefreshRate();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        requestHighRefreshRate();
+    }
+
+    private void requestHighRefreshRate() {
+        try {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return;
+            Window window = getWindow();
+            Display display = getWindowManager().getDefaultDisplay();
+            Display.Mode current = display.getMode();
+            Display.Mode best = current;
+            for (Display.Mode m : display.getSupportedModes()) {
+                if (m.getPhysicalWidth() == current.getPhysicalWidth()
+                        && m.getPhysicalHeight() == current.getPhysicalHeight()
+                        && m.getRefreshRate() > best.getRefreshRate()) {
+                    best = m;
+                }
+            }
+            WindowManager.LayoutParams lp = window.getAttributes();
+            lp.preferredDisplayModeId = best.getModeId();
+            window.setAttributes(lp);
+        } catch (Throwable ignored) {
+        }
+    }
+}"""
+try:
+    for mf in glob.glob("android/app/src/main/java/**/MainActivity.java", recursive=True):
+        src = open(mf, encoding="utf-8").read()
+        if "requestHighRefreshRate" in src:
+            continue
+        m = re.search(r"public\s+class\s+MainActivity\s+extends\s+BridgeActivity\s*\{\s*\}", src)
+        if not m:
+            print("MainActivity has custom code - high refresh rate patch skipped")
+            continue
+        src = src[:m.start()] + HRR_CLASS + src[m.end():]
+        src = re.sub(r"(^package\s+[\w.]+;[^\n]*\n)", lambda x: x.group(1) + "\n" + HRR_IMPORTS, src, count=1, flags=re.M)
+        open(mf, "w", encoding="utf-8").write(src)
+        print("MainActivity patched: high refresh rate requested")
+except Exception as e:
+    print("MainActivity patch skipped:", e)
 
 # Firebase push config (optional)
 if os.path.exists("google-services.json"):
