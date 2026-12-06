@@ -943,6 +943,53 @@
   }
   /* عند تبدّل صاحب الدور تتولى حركة التحوّل (JS) نقل الاسم من صفّه إلى البطاقة الكبيرة */
   .hero-card[data-flip].swap .hero-card-name { animation: none; }
+
+  /* ── سلاسة: التمويه فقط حيث يتحرك المحتوى تحته فعلًا (الشريط السفلي) ── */
+  :is(.tile, .hero-card, .queue-list-wrap, .more-waiting, .s-item, .admin-tabs, .btn-general-sub, .search-mini-wrap, .add-row, .admin-header, .login-404-bar, #public-status-bar) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  /* الشريطان العائمان (الرئيسي والإدارة) فوقهما محتوى يتحرك: تمويه أقوى + طبقة داكنة كي لا يظهر النص خلفهما */
+  .dock, .admin-tabs {
+    -webkit-backdrop-filter: blur(20px) saturate(140%); backdrop-filter: blur(20px) saturate(140%);
+    background: linear-gradient(155deg, rgba(30,34,32,.92), rgba(13,16,14,.95)), var(--glass-bg);
+  }
+  body::after { display: none; }
+  :root { --bt-blur: 6px; }
+  html.lite { --bt-blur: 0px; }
+
+  /* مستوى mid: العدسة تبقى بشكلها (لمعة + حافة قوس قزح) لكن بدون تشويه الخلفية المكلف */
+  html.mid.lens-refract:not(.lite) .dock-lens,
+  html.mid.lens-refract:not(.lite) .lens-moving .dock-lens { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  html.mid .dock, html.mid .admin-tabs { -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+
+  /* ── دخول أنعم: منحنى أطول، تمويه يزول أسرع من الحركة، وبدون فلتر على العناصر ذات التمويه الخلفي ── */
+  :root { --enter: cubic-bezier(.16, 1, .3, 1); }
+  @keyframes btIn {
+    from { opacity: 0; filter: blur(var(--bt-blur)); transform: translate3d(0, 18px, 0) scale(.98); }
+    55%  { filter: blur(calc(var(--bt-blur) * .2)); }
+    to   { opacity: 1; filter: blur(0); transform: none; }
+  }
+  @keyframes btInSoft {
+    from { opacity: 0; transform: translate3d(0, 22px, 0) scale(.985); }
+    to   { opacity: 1; transform: none; }
+  }
+  #view-public .tile-brand, #view-public #public-status-bar, #view-public .search-mini-wrap,
+  #view-public .btn-general-sub { animation: btIn .8s var(--enter) backwards; }
+  #view-public .dock { animation: btInSoft .8s var(--enter) backwards; }
+  #view-public .tile-brand        { animation-delay: 0s; }
+  #view-public #public-status-bar { animation-delay: .06s; }
+  #view-public .search-mini-wrap  { animation-delay: .12s; }
+  #view-public .btn-general-sub   { animation-delay: .24s; }
+  #view-public .dock              { animation-delay: .32s; }
+  #view-public.vt-dyn :is(.hero-card, .queue-list-wrap, .more-waiting) { animation: btIn .8s var(--enter) backwards; }
+  #view-public.vt-dyn .hero-card       { animation-delay: .16s; }
+  #view-public.vt-dyn .queue-list-wrap { animation-delay: .24s; }
+  #view-public.vt-dyn .more-waiting    { animation-delay: .32s; }
+  #view-admin .admin-header { animation: btIn .7s var(--enter) backwards; }
+  #view-admin .admin-tabs   { animation: btInSoft .7s .08s var(--enter) backwards; }
+  /* تلاشي الحاوية كاملة مكلف مع الزجاج: نجعله قصيراً جداً والعناصر نفسها هي التي تتحرك */
+  #view-public { animation-duration: .18s; }
+  #view-login.show, #view-admin.show { animation-duration: .18s; }
+  /* نافذة الترحيب: ارتفاع هادئ بتجاوز خفيف بدل نطّة قوية */
+  .splash-card { animation: sheetUp .85s cubic-bezier(.2, 1.08, .3, 1); transition: transform .6s var(--enter); }
 </style>
 </head>
 <body>
@@ -951,7 +998,7 @@
   <div class="spinner-wrap" id="spinner"><div class="spinner"></div></div>
 
   <!-- QR MODAL -->
-  <div class="modal-overlay hidden" id="qr-modal" onclick="if(event.target===this)closeQR()">
+  <div class="modal-overlay hidden" id="qr-modal" onclick="if(event.target===this&&Date.now()-(window._qrT||0)>450)closeQR()">
     <div class="modal-box">
       <div class="modal-title">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;margin-left:6px"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
@@ -1522,6 +1569,23 @@ try {
       (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4)) {
     document.documentElement.classList.add('lite');
   }
+  if (localStorage.getItem('btFx') === 'lite') document.documentElement.classList.add('lite');
+} catch(e) {}
+// مستوى 'mid': يحتفظ بالشكل الزجاجي ويخفف العدسة المنكسرة فقط، يُفعَّل تلقائياً إذا تقطّع التمرير
+try {
+  var _R = document.documentElement, _fx2 = localStorage.getItem('btFx');
+  if (_fx2 === 'mid' || (_fx2 !== 'full' && localStorage.getItem('btMid') === '1')) _R.classList.add('mid');
+  if (_fx2 !== 'full' && !_R.classList.contains('mid')) {
+    window.addEventListener('scroll', function () {
+      var n = 0, slow = 0, last = 0;
+      (function tick(ts) {
+        if (last && ts - last < 200) { n++; if (ts - last > 26) slow++; }
+        last = ts;
+        if (n >= 90) { if (slow / n > .15) { _R.classList.add('mid'); try { localStorage.setItem('btMid', '1'); } catch(e) {} } return; }
+        requestAnimationFrame(tick);
+      })(0);
+    }, { passive: true, once: true });
+  }
 } catch(e) {}
 const APP_CONFIG = {
   // رابط موقعك على Netlify بدون / في النهاية، مثال: 'https://my-site.netlify.app'
@@ -1879,7 +1943,7 @@ function timeAgo(ts) {
 function renderPublicList() {
   var wrap = document.getElementById('public-list-wrap');
   if (!wrap) return;
-  if (queue.length===0) { wrap.innerHTML=''; return; }
+  if (queue.length===0) { wrap.innerHTML=''; wrap._last = null; wrap._keys = {}; return; }
   var top = queue.slice(0, MAX_VISIBLE());
   var hasMore = queue.length > top.length;
   // البطاقة الأولى (يُحلق الآن) — مع زر جرس
@@ -1914,7 +1978,16 @@ function renderPublicList() {
     html += '</div>';
   }
   if (hasMore) html += '<div class="more-waiting">✦ هناك <strong>عدة أدوار أخرى</strong> — ابحث عن اسمك</div>';
+  if (wrap._last === html) return;               // لم يتغير شيء: لا إعادة رسم ولا إعادة تشغيل للحركات
+  var prevKeys = wrap._keys || {};
   wrap.innerHTML = html;
+  wrap._last = html;
+  var nk = {};
+  [].forEach.call(wrap.querySelectorAll('.queue-row'), function (row) {
+    var b = row.querySelector('[data-key]'), k = b && b.getAttribute('data-key');
+    if (k) { nk[k] = 1; if (prevKeys[k]) row.style.animation = 'none'; }   // الصف الجديد فقط يتحرك
+  });
+  wrap._keys = nk;
 }
 
 // ── RENDER ADMIN ──────────────────────────────────
@@ -2278,6 +2351,7 @@ document.getElementById('logo-tap').addEventListener('click', function() {
 // ── QR CODE ───────────────────────────────────────
 var qrGenerated=false;
 function openQR() {
+  window._qrT=Date.now();   // تجاهل ضغطة المتصفح التي تلي الفتح مباشرة حتى لا تغلق النافذة
   var modal=document.getElementById('qr-modal');
   var url=publicUrl();
   document.getElementById('modal-url-text').textContent=url;
@@ -2814,7 +2888,7 @@ function _rgbTick() {
 function startRgb() {
   if (_rgbTimer) return;
   _rgbTick();
-  _rgbTimer = setInterval(_rgbTick, document.documentElement.classList.contains('lite') ? 250 : 70);
+  _rgbTimer = setInterval(_rgbTick, document.documentElement.classList.contains('lite') ? 400 : 150);
 }
 function stopRgb() { if (_rgbTimer) { clearInterval(_rgbTimer); _rgbTimer = null; } }
 
@@ -3027,7 +3101,7 @@ function clearSearch() {
   // سحب العدسة بالإصبع: تتبع الإصبع أفقياً وعند الرفع تستقر على الزر الأقرب وتنفّذ ضغطته. الضغط العادي يبقى كما هو.
   function enableLensDrag(nav, sel) {
     if (!nav) return;
-    var lens = nav.querySelector('.dock-lens'), down = false, drag = false, sx = 0, pid = null;
+    var lens = nav.querySelector('.dock-lens'), down = false, drag = false, sx = 0, pid = null, t0 = 0;
     var btns = function () { return [].slice.call(nav.querySelectorAll(sel)); };
     function follow(cx) {
       var bs = btns(); if (!lens || !bs.length) return null;
@@ -3043,7 +3117,7 @@ function clearSearch() {
     }
     nav.addEventListener('pointerdown', function (e) {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
-      down = true; drag = false; sx = e.clientX; pid = e.pointerId;
+      down = true; drag = false; sx = e.clientX; pid = e.pointerId; t0 = Date.now(); nav._skipClick = false;
     });
     nav.addEventListener('pointermove', function (e) {
       if (!down || e.pointerId !== pid) return;
@@ -3058,7 +3132,22 @@ function clearSearch() {
     function end(e) {
       if (!down || e.pointerId !== pid) return;
       down = false;
-      if (!drag) return;
+      if (!drag) {
+        // ضغطة خفيفة وسريعة: نفّذها فور رفع الإصبع دون انتظار حدث click الأصلي الذي قد يضيع
+        if (e.type === 'pointerup' && Date.now() - t0 < 700) {
+          var tb = null;
+          btns().forEach(function (b) {
+            var r = b.getBoundingClientRect();
+            if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top - 8 && e.clientY <= r.bottom + 8) tb = b;
+          });
+          if (tb) {
+            nav._skipClick = true; clearTimeout(nav._sk);
+            nav._sk = setTimeout(function () { nav._skipClick = false; }, 450);   // امنع تكرار الضغطة الأصلية
+            tb.click();
+          }
+        }
+        return;
+      }
       drag = false;
       nav.classList.remove('dragging');
       var target = e.type === 'pointerup' ? follow(e.clientX) : null;
@@ -3070,7 +3159,7 @@ function clearSearch() {
     nav.addEventListener('pointerup', end);
     nav.addEventListener('pointercancel', end);
     nav.addEventListener('click', function (e) {            // امنع الضغطة الأصلية بعد السحب (الضغطة البرمجية تمرّ)
-      if (e.isTrusted && nav._justDragged) { e.stopPropagation(); e.preventDefault(); }
+      if (e.isTrusted && (nav._justDragged || nav._skipClick)) { e.stopPropagation(); e.preventDefault(); }
     }, true);
     nav.addEventListener('pointerup', function () { if (drag) return; });
     nav.addEventListener('pointerdown', function () { nav._justDragged = false; });
@@ -3099,6 +3188,7 @@ function clearSearch() {
     dockBtns.forEach(function (b) {
       b.addEventListener('click', function () {
         var n = b.getAttribute('data-dock');
+        spyLock = Date.now() + 1000;
         pressLens(dock);
         if (n === 'search') {
           window.scrollTo({ top: 0, behavior: smooth });
@@ -3116,9 +3206,10 @@ function clearSearch() {
     });
 
     // تحديد التبويب النشط حسب موضع التمرير
-    var spyRaf = 0;
+    var spyRaf = 0, spyLock = 0;
     function spy() {
       spyRaf = 0;
+      if (Date.now() < spyLock) return;          // بعد الضغط على زر: لا يُعيد التمرير تحديد التبويب ويبقى ما اخترته (كما في الأدمن)
       if (document.activeElement === searchInput) return;
       var y = window.scrollY || document.documentElement.scrollTop || 0;
       var first = document.querySelector('.hero-card') || document.querySelector('.queue-list-wrap');
@@ -3277,7 +3368,8 @@ function clearSearch() {
 
   // ═════════════ 2) SPECULAR HIGHLIGHT — الإضاءة المحيطة ═════════════
   // اللمعة تتحرك مع التمرير ومع ميلان الجهاز، وتتبع الإصبع/المؤشر عند اللمس (trackSpec أعلاه)
-  window.addEventListener('scroll', scheduleLight, { passive: true });
+  var _scT = 0;
+  window.addEventListener('scroll', function () { clearTimeout(_scT); _scT = setTimeout(scheduleLight, 160); }, { passive: true });
   window.addEventListener('resize', scheduleLight);
   window.addEventListener('load', scheduleLight);
   document.addEventListener('spec-release', function () { setTimeout(scheduleLight, 350); });
@@ -3286,7 +3378,7 @@ function clearSearch() {
     if (e.gamma == null || isLite() || reduce) return;
     var nx = Math.max(-1, Math.min(1, -e.gamma / 35));
     var ny = Math.max(-1, Math.min(1, ((e.beta || 0) - 50) / 35));
-    if (Math.abs(nx - tiltX) + Math.abs(ny - tiltY) < 0.03) return;
+    if (Math.abs(nx - tiltX) + Math.abs(ny - tiltY) < 0.15) return;
     tiltX = nx; tiltY = ny; scheduleLight();
   }, { passive: true });
   var _ra = renderAdmin;
