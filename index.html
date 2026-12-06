@@ -1031,6 +1031,20 @@
   html.native #view-admin .admin-header { animation-name: btInSoft; }
   /* العدسة تتحرك بالمعالج الرسومي فقط */
   html.native .dock-lens { will-change: transform; }
+  /* النوافذ (مشاركة / تذكير / حذف): فتح وإغلاق بالشفافية والانزلاق فقط، بلا نسخ للنافذة ولا تحريك للحواف */
+  html.native :is(.modal-overlay, .confirm-overlay) {
+    animation: none; transition: opacity .22s ease, visibility 0s;
+  }
+  html.native :is(.modal-overlay, .confirm-overlay).hidden {
+    display: flex !important; opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity .18s ease, visibility 0s .18s;
+  }
+  html.native :is(.modal-box, .confirm-box) {
+    animation: none; transition: transform .3s var(--enter), opacity .22s ease;
+  }
+  html.native :is(.modal-overlay, .confirm-overlay).hidden :is(.modal-box, .confirm-box) {
+    transform: translateY(18px) scale(.96); opacity: 0;
+  }
   /* حبيبات الخلفية تُلغى والبقع الضوئية تبقى طبقة ثابتة واحدة */
   html.native body::before { will-change: auto; transform: translateZ(0); }
 </style>
@@ -2457,12 +2471,19 @@ function openQR() {
   var url=publicUrl();
   document.getElementById('modal-url-text').textContent=url;
   modal.classList.remove('hidden');
-  if (!qrGenerated) {
-    drawQR(document.getElementById('qr-canvas'), url);
-    qrGenerated=true;
-  }
+  var qc=document.getElementById('qr-canvas');
+  if (!qc._ok && !qc._busy) { drawQR(qc, url); qrGenerated=true; }
 }
 function closeQR() { document.getElementById('qr-modal').classList.add('hidden'); }
+// جهّز الكود في الخلفية بعد الإقلاع كي تفتح نافذة المشاركة جاهزة، وأعد المحاولة عند عودة الإنترنت إن فشل
+(function () {
+  function prep() {
+    try { var c=document.getElementById('qr-canvas'); if (c && !c._ok && !c._busy) drawQR(c, publicUrl()); } catch(e) {}
+  }
+  function go() { setTimeout(prep, 2500); }
+  if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
+  window.addEventListener('online', function () { setTimeout(prep, 800); });
+})();
 
 function copyURL() {
   var url=publicUrl();
@@ -2480,8 +2501,10 @@ function drawQR(canvas, text) {
   var ctx=canvas.getContext('2d');
   var size=200; canvas.width=size; canvas.height=size;
   var img=new Image(); img.crossOrigin='anonymous';
-  img.onload=function(){ ctx.drawImage(img,0,0,size,size); };
+  canvas._busy=true; canvas._ok=false;
+  img.onload=function(){ ctx.drawImage(img,0,0,size,size); canvas._ok=true; canvas._busy=false; };
   img.onerror=function(){
+    canvas._busy=false;
     ctx.fillStyle='#fff'; ctx.fillRect(0,0,size,size);
     ctx.fillStyle='#333'; ctx.font='13px sans-serif'; ctx.textAlign='center';
     ctx.fillText('امسح الرابط',size/2,size/2);
@@ -2507,7 +2530,10 @@ function _safeKey(id) {
 // ── طلب إذن FCM ثم تنفيذ callback ──
 async function _requireNotifPermission(callback) {
   if (IS_NATIVE) {
-    if (!window._fcmToken) await _initFCM();
+    if (!window._fcmToken) {
+      showSnack('⏳ جارٍ تفعيل الإشعارات…'); await _initFCM();
+      if (window._fcmToken) { var _sn = document.getElementById('snack'); if (_sn) _sn.remove(); }
+    }
     if (window._fcmToken) callback();
     else showSnack('⚠️ تعذّر تفعيل الإشعارات — تأكد من السماح بها من إعدادات التطبيق');
     return;
@@ -3581,7 +3607,7 @@ function clearSearch() {
   }, true);
 
   function morphOpen(box) {
-    if (reduce) return;
+    if (reduce || root.classList.contains('native')) return;
     box.classList.remove('morph-in');
     void box.offsetWidth;                                   // قياس نظيف بلا حركة جارية
     var r = box.getBoundingClientRect();
@@ -3592,7 +3618,7 @@ function clearSearch() {
   }
   // الإغلاق: نسخة شبحية من النافذة تتقلص نحو الزر، بينما يبقى منطق الإغلاق الأصلي فورياً كما هو
   function morphClose(box) {
-    if (reduce || !box._r) return;
+    if (reduce || root.classList.contains('native') || !box._r) return;
     var r = box._r, g = box.cloneNode(true);
     g.classList.remove('morph-in'); g.classList.add('morph-ghost');
     g.removeAttribute('id');
