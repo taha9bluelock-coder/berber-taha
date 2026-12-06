@@ -1878,6 +1878,8 @@ async function _initNativePush() {
     var perm = await PN.checkPermissions();
     if (perm.receive !== 'granted') perm = await PN.requestPermissions();
     if (perm.receive !== 'granted') return;
+    // قناة عالية الأهمية: تُظهر الإشعار فوق الشاشة مع صوت واهتزاز حتى لو التطبيق مغلق
+    try { await PN.createChannel({ id: 'turns', name: 'دورك في القائمة', description: 'تنبيهات تقدّم القائمة ودورك', importance: 5, visibility: 1, vibration: true, lights: true, lightColor: '#3DDC84' }); } catch (e) {}
     if (!_pnReady) {
       _pnReady = true;
       PN.addListener('registration', function(t) {

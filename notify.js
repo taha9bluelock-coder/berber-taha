@@ -128,7 +128,7 @@ async function sendOne(token, msg, projectId, at, siteUrl) {
         token,
         notification: { title: msg.title, body: msg.text },
         data: { type: msg.type },
-        android: { priority: 'HIGH', ttl: msg.ttl + 's' },
+        android: { priority: 'HIGH', ttl: msg.ttl + 's', notification: { channel_id: 'turns', sound: 'default' } },
         webpush: {
           headers: { TTL: String(msg.ttl), Urgency: 'high' },
           fcm_options: siteUrl ? { link: siteUrl } : undefined

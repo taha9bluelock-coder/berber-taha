@@ -1,10 +1,17 @@
 name: Build APK
 on:
   push:
+    branches: [main]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      KS_B64: ${{ secrets.KEYSTORE_B64 }}
+      KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+      KS_ALIAS: ${{ secrets.KEY_ALIAS }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,11 +28,45 @@ jobs:
       - run: pip install pillow
       - run: npm install
       - run: mkdir -p www && cp index.html www/index.html
+      - name: Check google-services.json matches appId
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          app = json.load(open("capacitor.config.json"))["appId"]
+          gs = json.load(open("google-services.json"))
+          pk = [c["client_info"]["android_client_info"]["package_name"] for c in gs["client"]]
+          print("appId:", app, "| Firebase packages:", pk)
+          if app not in pk:
+              sys.exit("ERROR: appId does not match any package in google-services.json - push will NOT work")
+          PY
       - run: npx cap add android
       - run: python3 setup_android.py
+      - name: Version number (so each build can update the previous one)
+        run: |
+          sed -i -E "s/versionCode [0-9]+/versionCode ${{ github.run_number }}/; s/versionName \"[^\"]*\"/versionName \"1.${{ github.run_number }}\"/" android/app/build.gradle
+          grep -n "versionCode\|versionName" android/app/build.gradle
       - run: npx cap sync android
-      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - name: Build APK (signed release if keystore secrets exist, otherwise debug)
+        run: |
+          cd android && chmod +x gradlew
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$PWD/app/release.keystore"
+            ./gradlew assembleRelease --no-daemon \
+              -Pandroid.injected.signing.store.file="$PWD/app/release.keystore" \
+              -Pandroid.injected.signing.store.password="$KS_PASS" \
+              -Pandroid.injected.signing.key.alias="$KS_ALIAS" \
+              -Pandroid.injected.signing.key.password="$KS_PASS"
+            cp app/build/outputs/apk/release/app-release.apk ../berber-taha.apk
+          else
+            ./gradlew assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk ../berber-taha.apk
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: berber-taha-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: berber-taha.apk
+      - name: Publish release (permanent download link)
+        if: env.KS_B64 != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v${{ github.run_number }}" berber-taha.apk --title "Berber Taha 1.${{ github.run_number }}" --notes "Signed APK" --latest
