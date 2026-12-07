@@ -710,6 +710,41 @@
   .btn-copy-url { width: 100%; height: 50px; border-radius: 999px; font-size: 14px; }
   .btn-modal-close { background: none; border: 0; font-family: inherit; font-size: 13px; color: var(--muted); cursor: pointer; padding: 6px 12px; }
 
+  /* ─── استعادة كلمة المرور (نافذة مخفية تُفتح بنقرات متتالية على «404») ─── */
+  .rs-pane { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .rs-icon { font-size: 40px; line-height: 1; }
+  .rs-code { display: flex; gap: 6px; justify-content: center; direction: ltr; width: 100%; }
+  .rs-code input {
+    flex: 1 1 0; min-width: 0; max-width: 46px; height: 54px; padding: 0; border: 0; border-radius: 16px; outline: none;
+    text-align: center; font-family: inherit; font-size: 22px; font-weight: 600; color: var(--text); caret-color: var(--em);
+    background: rgba(0,0,0,.28); box-shadow: inset 0 1px 3px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.08);
+    transition: box-shadow .25s, transform .3s var(--spring);
+  }
+  .rs-code input:focus { box-shadow: inset 0 1px 3px rgba(0,0,0,.55), inset 0 0 0 1.5px rgba(var(--em-rgb),.65), 0 0 0 4px rgba(var(--em-rgb),.08); }
+  .rs-code input.filled { box-shadow: inset 0 1px 3px rgba(0,0,0,.5), inset 0 0 0 1.5px rgba(var(--em-rgb),.4); }
+  .rs-code.bad input { box-shadow: inset 0 0 0 1.5px rgba(248,113,113,.75); }
+  .rs-code.bad { animation: shake .4s ease; }
+  .rs-pw { position: relative; width: 100%; }
+  .rs-pw .sa-input { direction: ltr; text-align: center; padding: 0 52px; letter-spacing: .08em; }
+  .rs-eye {
+    position: absolute; top: 50%; inset-inline-end: 8px; transform: translateY(-50%); width: 36px; height: 36px; border: 0; border-radius: 50%;
+    display: grid; place-items: center; cursor: pointer; color: var(--muted); background: transparent; transition: color .2s;
+  }
+  .rs-eye:hover, .rs-eye.on { color: var(--em); }
+  .rs-pw-stack { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+  .rs-meter { display: flex; gap: 5px; width: 100%; }
+  .rs-meter i { flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,.1); transition: background .25s; }
+  .rs-meter[data-s="1"] i:nth-child(-n+1) { background: var(--red); }
+  .rs-meter[data-s="2"] i:nth-child(-n+2) { background: #fbbf24; }
+  .rs-meter[data-s="3"] i:nth-child(-n+3) { background: #a3e635; }
+  .rs-meter[data-s="4"] i { background: var(--em); }
+  .rs-err { font-size: 12.5px; line-height: 1.6; color: var(--red); min-height: 20px; margin: 0; }
+  .rs-err.info { color: var(--muted); }
+  .rs-link { background: none; border: 0; font-family: inherit; font-size: 13px; color: var(--em); cursor: pointer; padding: 6px 12px; }
+  .rs-link:disabled { color: var(--muted); cursor: default; }
+  #reset-modal .btn-copy-url:disabled { opacity: .5; pointer-events: none; }
+  .rs-check { width: 64px; height: 64px; border-radius: 22px; display: grid; place-items: center; background: rgba(var(--em-rgb),.12); box-shadow: inset 0 0 0 1px rgba(var(--em-rgb),.35); }
+
   .undo-toast, .snack {
     position: fixed; left: 0; right: 0; margin-inline: auto; width: max-content; max-width: calc(100% - 28px);
     bottom: calc(var(--dock-h) + 34px + env(safe-area-inset-bottom, 0px));
@@ -1147,6 +1182,79 @@
         <div class="modal-sub" style="color:var(--text)">تعال إلى المحل عندما يظهر اسمك في القائمة.</div>
         <button class="btn-copy-url" onclick="closeSelfAdd()">حسناً</button>
       </div>
+    </div>
+  </div>
+
+  <!-- RESET PASSWORD MODAL — مخفية: لا يوجد أي زر لها، تُفتح فقط بـ RESET_TAPS نقرات متتالية على «404» في شاشة الدخول -->
+  <div class="modal-overlay hidden" id="reset-modal" role="dialog" aria-modal="true" aria-label="استعادة كلمة المرور"
+       onclick="if(event.target===this) rsBackdrop()">
+    <div class="modal-box">
+
+      <!-- 1 · إرسال الرمز -->
+      <div class="rs-pane" id="rs-p-send">
+        <div class="rs-icon">✉️</div>
+        <div class="modal-title">استعادة كلمة المرور</div>
+        <div class="modal-sub">سنرسل رمزاً من 6 أرقام إلى البريد المسجّل للمسؤول.</div>
+        <button class="btn-copy-url" id="rs-send-btn" onclick="rsSend()">إرسال الرمز</button>
+        <p class="rs-err" id="rs-err-send" aria-live="polite"></p>
+        <button class="btn-modal-close" onclick="closeReset()">إلغاء</button>
+      </div>
+
+      <!-- 2 · إدخال الرمز -->
+      <div class="rs-pane hidden" id="rs-p-code">
+        <div class="rs-icon">🔑</div>
+        <div class="modal-title">أدخل الرمز</div>
+        <div class="modal-sub">وصلك رمز من 6 أرقام على البريد. صالح 10 دقائق.</div>
+        <div class="rs-code" id="rs-code" dir="ltr">
+          <input type="text" inputmode="numeric" autocomplete="one-time-code" aria-label="الرقم 1">
+          <input type="text" inputmode="numeric" autocomplete="off" aria-label="الرقم 2">
+          <input type="text" inputmode="numeric" autocomplete="off" aria-label="الرقم 3">
+          <input type="text" inputmode="numeric" autocomplete="off" aria-label="الرقم 4">
+          <input type="text" inputmode="numeric" autocomplete="off" aria-label="الرقم 5">
+          <input type="text" inputmode="numeric" autocomplete="off" aria-label="الرقم 6">
+        </div>
+        <p class="rs-err" id="rs-err-code" aria-live="polite"></p>
+        <button class="btn-copy-url" id="rs-verify-btn" onclick="rsVerify()">تحقق</button>
+        <button class="rs-link" id="rs-resend-btn" onclick="rsSend(true)" disabled>إعادة الإرسال</button>
+        <button class="btn-modal-close" onclick="closeReset()">إلغاء</button>
+      </div>
+
+      <!-- 3 · كلمة المرور الجديدة -->
+      <div class="rs-pane hidden" id="rs-p-pass">
+        <div class="rs-icon">🔐</div>
+        <div class="modal-title">كلمة مرور جديدة</div>
+        <div class="modal-sub" id="rs-pass-hint">اختر كلمة مرور قوية لا تستعملها في مكان آخر.</div>
+        <div class="rs-pw-stack">
+          <div class="rs-pw">
+            <input class="sa-input" type="password" id="rs-pw1" placeholder="كلمة المرور الجديدة" autocomplete="new-password"
+                   autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next"
+                   oninput="rsPwInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('rs-pw2').focus();}">
+            <button type="button" class="rs-eye" id="rs-eye" onclick="rsToggleEye()" aria-label="إظهار / إخفاء كلمة المرور">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <div class="rs-meter" id="rs-meter" data-s="0"><i></i><i></i><i></i><i></i></div>
+          <div class="rs-pw">
+            <input class="sa-input" type="password" id="rs-pw2" placeholder="أعد كتابتها" autocomplete="new-password"
+                   autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"
+                   oninput="rsPwInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();rsSubmit();}">
+          </div>
+        </div>
+        <p class="rs-err" id="rs-err-pass" aria-live="polite"></p>
+        <button class="btn-copy-url" id="rs-submit-btn" onclick="rsSubmit()">تغيير كلمة المرور</button>
+        <button class="btn-modal-close" onclick="closeReset()">إلغاء</button>
+      </div>
+
+      <!-- 4 · تم -->
+      <div class="rs-pane hidden" id="rs-p-done">
+        <div class="rs-check">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--em)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div class="modal-title">تم تغيير كلمة المرور</div>
+        <div class="modal-sub">استعمل كلمة المرور الجديدة في الدخول من الآن.</div>
+        <button class="btn-copy-url" onclick="closeReset()">حسناً</button>
+      </div>
+
     </div>
   </div>
 
@@ -1862,6 +1970,13 @@ async function sha256(msg) {
 // Hash كلمة المرور — لم تتغير
 let CORRECT_HASH = '0a0667865bc17f9d624bcf11088057bbab46336e7dae65f3d5366f4f7a18333e';
 
+// ── استعادة كلمة المرور عبر الإيميل (مخفية) ──
+// لا يوجد أي زر ظاهر لها: تُفتح بعدد RESET_TAPS نقرات متتالية على رقم «404» في شاشة الدخول.
+// لتغيير طريقة الإظهار عدّل ربط النقرات في دالة initResetTrigger (أسفل الملف عند «استعادة كلمة المرور»).
+const RESET_ENABLED = true;       // false = تعطيل الميزة كلياً
+const RESET_TAPS    = 5;          // عدد النقرات المطلوبة
+const RESET_MIN_LEN = 8;          // الحدّ الأدنى لطول كلمة المرور الجديدة (يجب ألا يقل عن MIN_PASSWORD_LEN في السيرفر)
+
 firebase.initializeApp({
   apiKey:            "AIzaSyA-U0EyL6ThSGH4eXhX5JGbl1_Dg7ToSxg",
   authDomain:        "hlaqe-anis.firebaseapp.com",
@@ -2513,6 +2628,7 @@ function showLogin() {
   if(btn) btn.classList.remove('visible');
   var inp=document.getElementById('pw-input');
   inp.setAttribute('readonly','');
+  if (!ADMIN_EMAIL) { try { loadAuthConfig(); } catch(e) {} }   // تسخين: جلب إعداد كلمة المرور قبل أن يكتب المستخدم
 }
 
 function showAdmin() {
@@ -2672,8 +2788,49 @@ function logout() {
   showPublic();
 }
 
+// ── كلمة المرور في الوضع القديم (بلا Firebase Auth) ──
+// قبل أي تغيير: sha256 ثابت داخل الصفحة (CORRECT_HASH).
+// بعد الاستعادة عبر الإيميل: يحفظ السيرفر PBKDF2 بملح عشوائي في العقدة authConfig، وتُقرأ هنا وتُخزَّن نسخة محلية احتياطية.
+var _authCfg = null;
+try { _authCfg = JSON.parse(localStorage.getItem('bt_auth_cfg') || 'null'); } catch(e) {}
+function loadAuthConfig() {
+  return new Promise(function(resolve) {
+    var done = false;
+    var t = setTimeout(function() { if (!done) { done = true; resolve(_authCfg); } }, 4000);
+    function fin() { if (!done) { done = true; clearTimeout(t); } resolve(_authCfg); }
+    try {
+      db.ref('authConfig').once('value').then(function(s) {
+        var v = s.val();
+        if (v && v.hash && v.salt) _authCfg = { algo: v.algo, salt: String(v.salt), iter: v.iter, hash: String(v.hash) };
+        else _authCfg = null;          // لا إعداد على السيرفر → الهاش الأصلي
+        try { if (_authCfg) localStorage.setItem('bt_auth_cfg', JSON.stringify(_authCfg)); else localStorage.removeItem('bt_auth_cfg'); } catch(e) {}
+        fin();
+      }).catch(fin);                    // تعذّرت القراءة (شبكة/قواعد): نستعمل آخر نسخة محفوظة
+    } catch(e) { fin(); }
+  });
+}
+async function pbkdf2Hex(pw, salt, iter) {
+  var km = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+  var bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(salt), iterations: iter }, km, 256);
+  return Array.from(new Uint8Array(bits)).map(function(b){ return b.toString(16).padStart(2, '0'); }).join('');
+}
+async function checkLegacyPassword(pw) {
+  var cfg = await loadAuthConfig();
+  if (cfg && cfg.salt && cfg.hash) {
+    var iter = parseInt(cfg.iter, 10);
+    if (!(iter >= 10000 && iter <= 1000000)) iter = 150000;
+    return (await pbkdf2Hex(pw, cfg.salt, iter)) === cfg.hash;
+  }
+  return (await sha256(pw)) === CORRECT_HASH;
+}
+
+var _loginBusy = false;
 async function tryLogin() {
-  if (loginLocked) return;
+  if (loginLocked || _loginBusy) return;
+  _loginBusy = true;
+  try { await _tryLogin(); } finally { _loginBusy = false; }
+}
+async function _tryLogin() {
   var inp=document.getElementById('pw-input');
   var err=document.getElementById('pw-err');
   var ok = false, notice = '';
@@ -2691,7 +2848,7 @@ async function tryLogin() {
       else if (code === 'auth/network-request-failed' || code === 'auth/unavailable') notice = '⚠️ تعذّر الاتصال — تحقق من الإنترنت';
     }
   } else {
-    ok = (await sha256(inp.value)) === CORRECT_HASH;
+    try { ok = await checkLegacyPassword(inp.value); } catch(e) { ok = false; }
   }
 
   if (ok) {
@@ -2738,6 +2895,279 @@ document.getElementById('logo-tap').addEventListener('click', function() {
     for(var k=0;k<7;k++) document.getElementById('d'+k).classList.remove('lit');
   }, 2500);
 });
+
+// ── استعادة كلمة المرور عبر الإيميل (مخفية) ─────────
+// التدفّق: إرسال رمز → إدخاله (6 خانات) → كلمة مرور جديدة. كل المنطق الحسّاس في دالة Netlify «admin-reset»؛
+// الصفحة لا تعرف البريد ولا الرمز الصحيح، فقط ترسل ما يكتبه المستخدم وتعرض النتيجة.
+var rs = { step: 'send', code: '', busy: false, timer: null, left: 0, gen: 0 };
+function $rs(id) { return document.getElementById(id); }
+
+function postApi(fn, payload) {
+  var url = apiUrl('/.netlify/functions/' + fn);
+  var H = { 'Content-Type': 'application/json' };
+  var CH = IS_NATIVE && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp;
+  function parse(d) {
+    if (typeof d === 'string') { try { return JSON.parse(d); } catch(e) { return { ok: false, error: 'server' }; } }
+    return d || { ok: false, error: 'server' };
+  }
+  function viaFetch() {
+    return fetch(url, { method: 'POST', headers: H, body: JSON.stringify(payload) })
+      .then(function(r) { return r.json().catch(function() { return { ok: false, error: 'server' }; }); });
+  }
+  var p = (CH && CH.post)
+    ? CH.post({ url: url, headers: H, data: payload }).then(function(r) { return parse(r.data); }).catch(viaFetch)
+    : viaFetch();
+  var timeout = new Promise(function(res) { setTimeout(function() { res({ ok: false, error: 'network' }); }, 25000); });
+  return Promise.race([p, timeout]).catch(function() { return { ok: false, error: 'network' }; });
+}
+
+function rsFmt(sec, clock) {
+  sec = Math.max(0, Math.ceil(sec));
+  if (clock) { var m = Math.floor(sec / 60), s = sec % 60; return m + ':' + (s < 10 ? '0' : '') + s; }   // عدّاد الزر: 0:45
+  return sec >= 60 ? Math.ceil(sec / 60) + ' د' : sec + ' ث';                                             // الرسائل: 51 ث / 12 د
+}
+function rsMsg(r) {
+  var e = r && r.error;
+  if (e === 'network')        return 'تعذّر الاتصال — تحقق من الإنترنت';
+  if (e === 'not_configured') return 'الخدمة غير مفعّلة بعد على السيرفر';
+  if (e === 'rate')           return 'محاولات كثيرة — يمكنك طلب رمز جديد بعد ' + rsFmt(r.wait || 60);
+  if (e === 'send_failed')    return 'تعذّر إرسال البريد — حاول مرة أخرى';
+  if (e === 'invalid')        return 'الرمز غير صحيح' + (r.left != null ? ' — متبقي ' + r.left + (r.left === 1 ? ' محاولة' : ' محاولات') : '');
+  if (e === 'locked')         return 'أُبطل الرمز لكثرة المحاولات — اطلب رمزاً جديداً';
+  if (e === 'expired')        return 'انتهت صلاحية الرمز — اطلب رمزاً جديداً';
+  if (e === 'no_code')        return 'لا يوجد رمز فعّال — اطلب رمزاً جديداً';
+  if (e === 'bad_code')       return 'أدخل الرمز المكوّن من 6 أرقام';
+  if (e === 'weak_password')  return 'كلمة المرور قصيرة — ' + (r.min || RESET_MIN_LEN) + ' أحرف على الأقل';
+  if (e === 'apply_failed')   return 'تعذّر تغيير كلمة المرور — حاول مرة أخرى';
+  return 'حدث خطأ — حاول لاحقاً';
+}
+function rsErr(id, msg, info) { var e = $rs(id); if (!e) return; e.textContent = msg || ''; e.classList.toggle('info', !!info); }
+function rsPane(step) {
+  rs.step = step;
+  ['send', 'code', 'pass', 'done'].forEach(function(s) { $rs('rs-p-' + s).classList.toggle('hidden', s !== step); });
+}
+function rsBusy(id, on, txt) {
+  var b = $rs(id); if (!b) return;
+  rs.busy = on;
+  if (on) { b.dataset.t = b.textContent; b.textContent = txt; b.disabled = true; }
+  else { if (b.dataset.t) b.textContent = b.dataset.t; b.disabled = false; }
+}
+
+// مؤقّت «إعادة الإرسال»
+function rsTick() {
+  var b = $rs('rs-resend-btn'); if (!b) return;
+  if (rs.left > 0) { b.disabled = true; b.textContent = 'إعادة الإرسال بعد ' + rsFmt(rs.left, true); }
+  else { b.disabled = rs.busy; b.textContent = 'إعادة الإرسال'; }
+}
+function rsTimer(sec) {
+  clearInterval(rs.timer);
+  rs.left = sec; rsTick();
+  if (sec <= 0) return;
+  rs.timer = setInterval(function() {
+    rs.left--; rsTick();
+    if (rs.left <= 0) clearInterval(rs.timer);
+  }, 1000);
+}
+
+// خانات الرمز الست
+function rsBoxes() { return $rs('rs-code').querySelectorAll('input'); }
+function rsGetCode() { return [].map.call(rsBoxes(), function(i) { return i.value; }).join(''); }
+function rsPaint() { [].forEach.call(rsBoxes(), function(i) { i.classList.toggle('filled', !!i.value); }); }
+function rsClearBoxes(focus) {
+  [].forEach.call(rsBoxes(), function(i) { i.value = ''; });
+  rsPaint();
+  if (focus) setTimeout(function() { var f = rsBoxes()[0]; if (f && rs.step === 'code') f.focus(); }, 60);
+}
+// أرقام عربية/فارسية (٠-٩ ۰-۹) تُحوَّل إلى لاتينية، وأي شيء غير الأرقام يُحذف
+function rsDigits(s) {
+  return String(s || '').replace(/[٠-٩]/g, function(c) { return c.charCodeAt(0) - 0x0660; })
+                        .replace(/[۰-۹]/g, function(c) { return c.charCodeAt(0) - 0x06F0; })
+                        .replace(/\D/g, '');
+}
+function rsFill(start, digits) {
+  var bx = rsBoxes();
+  $rs('rs-code').classList.remove('bad');
+  for (var k = 0; k < digits.length && start + k < 6; k++) bx[start + k].value = digits[k];
+  rsPaint();
+  rsErr('rs-err-code', '');
+  var next = Math.min(start + digits.length, 5);
+  bx[next].focus();
+  if (rsGetCode().length === 6) rsVerify();
+}
+(function rsInitBoxes() {
+  var bx = rsBoxes();
+  [].forEach.call(bx, function(el, i) {
+    el.addEventListener('focus', function() { try { el.select(); } catch(e) {} });
+    el.addEventListener('input', function() {
+      var d = rsDigits(el.value);
+      if (!d) { el.value = ''; rsPaint(); return; }
+      el.value = '';
+      rsFill(i, d);
+    });
+    el.addEventListener('keydown', function(ev) {
+      if (ev.key === 'Backspace' && !el.value && i > 0) { ev.preventDefault(); bx[i - 1].value = ''; rsPaint(); bx[i - 1].focus(); }
+      else if (ev.key === 'ArrowLeft'  && i > 0) { ev.preventDefault(); bx[i - 1].focus(); }
+      else if (ev.key === 'ArrowRight' && i < 5) { ev.preventDefault(); bx[i + 1].focus(); }
+      else if (ev.key === 'Enter') { ev.preventDefault(); rsVerify(); }
+    });
+    el.addEventListener('paste', function(ev) {
+      ev.preventDefault();
+      var t = (ev.clipboardData || window.clipboardData).getData('text');
+      var d = rsDigits(t).slice(0, 6);
+      if (d) rsFill(d.length >= 6 ? 0 : i, d);
+    });
+  });
+})();
+
+// فتح / إغلاق
+function rsReset() {
+  clearInterval(rs.timer);
+  rs.gen++; rs.code = ''; rs.busy = false; rs.left = 0;
+  rsClearBoxes(false);
+  $rs('rs-code').classList.remove('bad');
+  ['rs-pw1', 'rs-pw2'].forEach(function(id) { var e = $rs(id); e.value = ''; e.type = 'password'; });
+  $rs('rs-eye').classList.remove('on');
+  $rs('rs-meter').setAttribute('data-s', '0');
+  ['rs-err-send', 'rs-err-code', 'rs-err-pass'].forEach(function(id) { rsErr(id, ''); });
+  [['rs-send-btn', 'إرسال الرمز'], ['rs-verify-btn', 'تحقق'], ['rs-submit-btn', 'تغيير كلمة المرور']].forEach(function(p) {
+    var b = $rs(p[0]); b.disabled = false; b.textContent = p[1]; delete b.dataset.t;
+  });
+  var rb = $rs('rs-resend-btn'); rb.disabled = true; rb.textContent = 'إعادة الإرسال';
+  $rs('rs-pass-hint').textContent = 'اختر كلمة مرور قوية (' + RESET_MIN_LEN + ' أحرف على الأقل) لا تستعملها في مكان آخر.';
+}
+function openReset() {
+  if (!RESET_ENABLED) return;
+  rsReset();
+  rsPane('send');
+  $rs('reset-modal').classList.remove('hidden');
+}
+function closeReset() {
+  $rs('reset-modal').classList.add('hidden');
+  rsReset();            // يمسح الرمز وكلمات المرور من الواجهة ويُبطل أي طلب معلّق
+  rsPane('send');
+}
+// النقر خارج النافذة يغلقها فقط في أول وآخر خطوة (حتى لا تضيع خانات الرمز بنقرة خاطئة)
+function rsBackdrop() { if (rs.step === 'send' || rs.step === 'done') closeReset(); }
+document.addEventListener('keydown', function(ev) {
+  if (ev.key === 'Escape' && !$rs('reset-modal').classList.contains('hidden')) closeReset();
+});
+
+// 1) إرسال الرمز
+async function rsSend(isResend) {
+  if (rs.busy) return;
+  var g = rs.gen, errId = isResend ? 'rs-err-code' : 'rs-err-send';
+  rsErr(errId, '');
+  var btnId = isResend ? 'rs-resend-btn' : 'rs-send-btn';
+  if (isResend) { rs.busy = true; var rb = $rs('rs-resend-btn'); rb.disabled = true; rb.textContent = 'جارٍ الإرسال…'; }
+  else rsBusy(btnId, true, 'جارٍ الإرسال…');
+  var r = await postApi('admin-reset', { action: 'request' });
+  if (g !== rs.gen) return;
+  rs.busy = false;
+  if (!isResend) rsBusy(btnId, false);
+  if (r && r.ok) {
+    rsPane('code');
+    rsClearBoxes(true);
+    rsErr('rs-err-code', 'تم إرسال الرمز إلى البريد ✓', true);
+    rsTimer(r.resendIn || 60);
+  } else {
+    rsErr(errId, rsMsg(r));
+    if (isResend) { rsTimer(r && r.error === 'rate' ? (r.wait || 60) : 0); }
+  }
+}
+
+// 2) التحقق من الرمز
+async function rsVerify() {
+  if (rs.busy) return;
+  var code = rsGetCode();
+  if (code.length !== 6) { rsErr('rs-err-code', 'أدخل الرمز المكوّن من 6 أرقام'); return; }
+  var g = rs.gen;
+  rsErr('rs-err-code', '');
+  $rs('rs-code').classList.remove('bad');
+  rsBusy('rs-verify-btn', true, 'جارٍ التحقق…');
+  var r = await postApi('admin-reset', { action: 'verify', code: code });
+  if (g !== rs.gen) return;
+  rsBusy('rs-verify-btn', false);
+  rsTick();
+  if (r && r.ok) {
+    rs.code = code;
+    rsPane('pass');
+    setTimeout(function() { var f = $rs('rs-pw1'); if (f && rs.step === 'pass') f.focus(); }, 80);
+    return;
+  }
+  rsErr('rs-err-code', rsMsg(r));
+  if (r && r.error === 'network') return;           // نُبقي ما كتبه المستخدم ليعيد المحاولة
+  var cb = $rs('rs-code'); cb.classList.add('bad');
+  setTimeout(function() { cb.classList.remove('bad'); }, 600);
+  rsClearBoxes(true);
+  if (r && (r.error === 'locked' || r.error === 'expired' || r.error === 'no_code')) { clearInterval(rs.timer); rs.left = 0; rsTick(); }
+}
+
+// 3) كلمة المرور الجديدة
+function rsScore(p) {
+  if (!p) return 0;
+  if (p.length < RESET_MIN_LEN) return 1;
+  var c = (/[a-z]/.test(p) ? 1 : 0) + (/[A-Z]/.test(p) ? 1 : 0) + (/\d/.test(p) ? 1 : 0) + (/[^A-Za-z0-9]/.test(p) ? 1 : 0);
+  var s = 2;
+  if (c >= 3) s++;
+  if (p.length >= 12 && c >= 2) s++;
+  return Math.min(4, s);
+}
+function rsPwInput() {
+  $rs('rs-meter').setAttribute('data-s', String(rsScore($rs('rs-pw1').value)));
+  rsErr('rs-err-pass', '');
+}
+function rsToggleEye() {
+  var a = $rs('rs-pw1'), b = $rs('rs-pw2'), show = a.type === 'password';
+  a.type = b.type = show ? 'text' : 'password';
+  $rs('rs-eye').classList.toggle('on', show);
+}
+async function rsSubmit() {
+  if (rs.busy) return;
+  var p1 = $rs('rs-pw1').value, p2 = $rs('rs-pw2').value;
+  if (p1.length < RESET_MIN_LEN) { rsErr('rs-err-pass', 'كلمة المرور قصيرة — ' + RESET_MIN_LEN + ' أحرف على الأقل'); return; }
+  if (p1 !== p2) { rsErr('rs-err-pass', 'كلمتا المرور غير متطابقتين'); return; }
+  var g = rs.gen;
+  rsErr('rs-err-pass', '');
+  rsBusy('rs-submit-btn', true, 'جارٍ الحفظ…');
+  var r = await postApi('admin-reset', { action: 'reset', code: rs.code, password: p1 });
+  if (g !== rs.gen) return;
+  rsBusy('rs-submit-btn', false);
+  if (r && r.ok) {
+    rs.code = '';
+    $rs('rs-pw1').value = ''; $rs('rs-pw2').value = '';
+    // فكّ أي قفل محلي على شاشة الدخول
+    loginAttempts = 0; loginLocked = false;
+    var inp = $rs('pw-input'), lb = $rs('btn-login');
+    if (inp) { inp.disabled = false; inp.value = ''; }
+    if (lb) { lb.disabled = false; lb.classList.remove('visible'); }
+    $rs('pw-err').textContent = '';
+    for (var i = 0; i < 5; i++) $rs('at' + i).classList.remove('used');
+    if (!ADMIN_EMAIL) { try { loadAuthConfig(); } catch(e) {} }   // يحدّث النسخة المحلية فوراً
+    rsPane('done');
+    return;
+  }
+  var bad = r && (r.error === 'invalid' || r.error === 'locked' || r.error === 'expired' || r.error === 'no_code');
+  if (bad) {                       // الرمز لم يعد صالحاً: نرجع لخطوة الرمز مع الرسالة
+    rs.code = ''; rsPane('code'); rsClearBoxes(true); rsErr('rs-err-code', rsMsg(r));
+    clearInterval(rs.timer); rs.left = 0; rsTick();
+  } else {
+    rsErr('rs-err-pass', rsMsg(r));
+  }
+}
+
+// الإظهار المخفي: RESET_TAPS نقرات متتالية (خلال ثانيتين بين كل نقرة) على رقم «404»
+// لتغيير طريقة الإظهار (مثلاً ضغطة مطوّلة أو نقرات على عنصر آخر) عدّل هذه الدالة فقط.
+(function initResetTrigger() {
+  var el = document.querySelector('#view-login .login-404-code');
+  if (!el || !RESET_ENABLED) return;
+  var n = 0, t = null;
+  el.addEventListener('click', function() {
+    n++;
+    clearTimeout(t);
+    if (n >= RESET_TAPS) { n = 0; openReset(); return; }
+    t = setTimeout(function() { n = 0; }, 2000);
+  });
+})();
 
 // ── QR CODE ───────────────────────────────────────
 var qrGenerated=false;
