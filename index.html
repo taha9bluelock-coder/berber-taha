@@ -1872,6 +1872,31 @@ window._fcmToken = null;
 
 // ── إشعارات التطبيق (Android): FCM الأصلي عبر Capacitor ──
 var _pnReady = false, _pnResolve = null, _pnReject = null;
+// نافذة تظهر مرة واحدة: تطلب استثناء التطبيق من توفير البطارية وتفتح صفحة «التشغيل التلقائي» حتى لا يوقفه النظام عند السحب
+function _bgHint(force) {
+  try {
+    var N = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.BTNative;
+    if (!N || document.getElementById('bg-hint')) return;
+    if (!force && localStorage.getItem('bt_bg_hint_v1')) return;
+    var v = document.createElement('div'); v.id = 'bg-hint';
+    v.style.cssText = 'position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:20px;direction:rtl;font-family:inherit';
+    var btn = 'display:block;width:100%;height:48px;border:0;border-radius:999px;font-family:inherit;font-weight:600;font-size:15px;cursor:pointer;margin-top:10px;';
+    v.innerHTML = '<div style="width:100%;max-width:380px;background:#101412;color:#eef2ef;border-radius:24px;padding:22px 20px;box-shadow:0 20px 60px rgba(0,0,0,.6)">' +
+      '<div style="font-size:18px;font-weight:700;margin-bottom:8px">🔔 حتى يصلك إشعار دورك</div>' +
+      '<div style="font-size:13px;line-height:1.8;color:#b9c4bd">بعض الهواتف توقف التطبيق عند إغلاقه وتمنع الإشعارات. فعّل الخطوتين التاليتين مرة واحدة فقط:</div>' +
+      '<button id="bg-h1" style="' + btn + 'background:linear-gradient(180deg,#5fe9a0,#2fcf76);color:#06150c">1) السماح بالعمل في الخلفية</button>' +
+      '<button id="bg-h2" style="' + btn + 'background:#1c2420;color:#eef2ef">2) تشغيل التطبيق تلقائياً</button>' +
+      '<div style="font-size:12px;line-height:1.7;color:#8fa096;margin-top:12px">ونصيحة: من قائمة التطبيقات الحديثة اضغط على التطبيق مطولاً واختر «قفل»، ولا تسحبه للإغلاق.</div>' +
+      '<button id="bg-h3" style="' + btn + 'background:transparent;color:#8fa096;height:40px">تم</button></div>';
+    document.body.appendChild(v);
+    document.getElementById('bg-h1').onclick = function () { N.requestIgnoreBattery(); };
+    document.getElementById('bg-h2').onclick = function () { N.openAutoStart(); };
+    document.getElementById('bg-h3').onclick = function () {
+      try { localStorage.setItem('bt_bg_hint_v1', '1'); } catch (e) {}
+      v.remove();
+    };
+  } catch (e) {}
+}
 async function _initNativePush() {
   try {
     var PN = window.Capacitor.Plugins.PushNotifications;
@@ -1880,6 +1905,7 @@ async function _initNativePush() {
     if (perm.receive !== 'granted') return;
     // قناة عالية الأهمية: تُظهر الإشعار فوق الشاشة مع صوت واهتزاز حتى لو التطبيق مغلق
     try { await PN.createChannel({ id: 'turns', name: 'دورك في القائمة', description: 'تنبيهات تقدّم القائمة ودورك', importance: 5, visibility: 1, vibration: true, lights: true, lightColor: '#3DDC84' }); } catch (e) {}
+    try { var _BN = window.Capacitor.Plugins.BTNative; if (_BN && _BN.createRingChannel) await _BN.createRingChannel(); } catch (e) {}
     if (!_pnReady) {
       _pnReady = true;
       PN.addListener('registration', function(t) {
@@ -1892,7 +1918,7 @@ async function _initNativePush() {
       });
       // أندرويد لا يعرض إشعار FCM والتطبيق مفتوح، فنعرضه كإشعار محلي
       PN.addListener('pushNotificationReceived', function(n) {
-        _fireLocalNotif(n.title || '✂️ تحديث', n.body || '');
+        _fireLocalNotif(n.title || '✂️ تحديث', n.body || '', !!(n.data && n.data.type === 'turn'));
       });
     }
     await new Promise(function(res, rej) {
@@ -1900,6 +1926,7 @@ async function _initNativePush() {
       setTimeout(function(){ rej(new Error('timeout')); }, 15000);
       PN.register().catch(rej);
     });
+    setTimeout(_bgHint, 800);
   } catch(e) { console.warn('Native push init error:', e); }
 }
 
@@ -2829,7 +2856,7 @@ function checkWatchedNotifications() {
   if (changed) _saveState();
 }
 
-async function _fireLocalNotif(title, body) {
+async function _fireLocalNotif(title, body, ring) {
   // التطبيق: إشعار محلي أصلي
   if (IS_NATIVE) {
     try {
@@ -2840,7 +2867,8 @@ async function _fireLocalNotif(title, body) {
       await LN.schedule({ notifications: [{
         id: Math.floor(Math.random() * 2147483000),
         title: title, body: body,
-        smallIcon: 'ic_stat_notify', iconColor: '#3DDC84'
+        smallIcon: 'ic_stat_notify', iconColor: '#3DDC84',
+        channelId: ring ? 'turn_ring' : undefined
       }]});
     } catch(e) { console.warn('Local notif error:', e); }
     return;
