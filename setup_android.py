@@ -234,6 +234,180 @@ try:
 except Exception as e:
     print("MainActivity patch skipped:", e)
 
+# ---- native helper plugin: battery whitelist + OEM autostart screens (keeps FCM alive after swipe on aggressive ROMs) ----
+BT_PLUGIN = """package __PKG__;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.content.ComponentName;
+import android.content.ContentResolver;
+import android.media.AudioAttributes;
+import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Build;
+import android.os.PowerManager;
+import android.provider.Settings;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+
+@CapacitorPlugin(name = "BTNative")
+public class BTNativePlugin extends Plugin {
+
+    private static final String[][] AUTOSTART = {
+        {"com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"},
+        {"com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity"},
+        {"com.coloros.safecenter", "com.coloros.safecenter.startupapp.StartupAppListActivity"},
+        {"com.oppo.safe", "com.oppo.safe.permission.startup.StartupAppListActivity"},
+        {"com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"},
+        {"com.iqoo.secure", "com.iqoo.secure.ui.phoneoptimize.AddWhiteListActivity"},
+        {"com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"},
+        {"com.huawei.systemmanager", "com.huawei.systemmanager.optimize.process.ProtectActivity"},
+        {"com.oneplus.security", "com.oneplus.security.chainlaunch.view.ChainLaunchAppListActivity"},
+        {"com.samsung.android.lool", "com.samsung.android.sm.ui.battery.BatteryActivity"},
+        {"com.asus.mobilemanager", "com.asus.mobilemanager.autostart.AutoStartActivity"}
+    };
+
+    private void openDetails() {
+        try {
+            Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getContext().getPackageName()));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    @PluginMethod
+    public void createRingChannel(PluginCall call) {
+        try {
+            if (Build.VERSION.SDK_INT >= 26) {
+                NotificationManager nm = (NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE);
+                Uri snd = Uri.parse(ContentResolver.SCHEME_ANDROID_RESOURCE + "://" + getContext().getPackageName() + "/raw/ring");
+                AudioAttributes aa = new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_ALARM)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build();
+                NotificationChannel ch = new NotificationChannel("turn_ring", "دورك - رنين", NotificationManager.IMPORTANCE_HIGH);
+                ch.setDescription("رنين عالٍ عندما يحين دورك");
+                ch.setSound(snd, aa);
+                ch.enableVibration(true);
+                ch.setVibrationPattern(new long[]{0, 900, 400, 900, 400, 900, 400, 900, 400, 900, 400, 900, 400, 900});
+                ch.enableLights(true);
+                ch.setLightColor(0xFF3DDC84);
+                ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+                try {
+                    ch.setBypassDnd(true);
+                } catch (Throwable ignored) {
+                }
+                nm.createNotificationChannel(ch);
+            }
+        } catch (Throwable ignored) {
+        }
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void isIgnoringBattery(PluginCall call) {
+        boolean v = true;
+        try {
+            if (Build.VERSION.SDK_INT >= 23) {
+                PowerManager pm = (PowerManager) getContext().getSystemService(Context.POWER_SERVICE);
+                v = pm != null && pm.isIgnoringBatteryOptimizations(getContext().getPackageName());
+            }
+        } catch (Throwable ignored) {
+        }
+        JSObject r = new JSObject();
+        r.put("value", v);
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void requestIgnoreBattery(PluginCall call) {
+        try {
+            Intent i = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getContext().getPackageName()));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+        } catch (Throwable t) {
+            openDetails();
+        }
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void openAutoStart(PluginCall call) {
+        boolean opened = false;
+        for (String[] c : AUTOSTART) {
+            try {
+                Intent i = new Intent();
+                i.setComponent(new ComponentName(c[0], c[1]));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                getContext().startActivity(i);
+                opened = true;
+                break;
+            } catch (Throwable ignored) {
+            }
+        }
+        if (!opened) openDetails();
+        JSObject r = new JSObject();
+        r.put("opened", opened);
+        r.put("maker", Build.MANUFACTURER);
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void openAppSettings(PluginCall call) {
+        openDetails();
+        call.resolve();
+    }
+}
+"""
+try:
+    for mf in glob.glob("android/app/src/main/java/**/MainActivity.java", recursive=True):
+        src = open(mf, encoding="utf-8").read()
+        pkg = re.search(r"^package\s+([\w.]+);", src, re.M).group(1)
+        if "BTNativePlugin" not in src:
+            if "super.onCreate(savedInstanceState);" not in src:
+                print("MainActivity has no onCreate - BTNative plugin skipped")
+                continue
+            src = src.replace("super.onCreate(savedInstanceState);",
+                              "registerPlugin(BTNativePlugin.class);\n        super.onCreate(savedInstanceState);", 1)
+            open(mf, "w", encoding="utf-8").write(src)
+        open(os.path.join(os.path.dirname(mf), "BTNativePlugin.java"), "w", encoding="utf-8").write(BT_PLUGIN.replace("__PKG__", pkg))
+        print("BTNativePlugin added to package", pkg)
+except Exception as e:
+    print("BTNative plugin skipped:", e)
+
+# permission to ask the user to exempt the app from battery optimisation (sideloaded APK only)
+s2 = open(mp).read()
+if "REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" not in s2:
+    s2 = s2.replace("</manifest>", '    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />\n</manifest>', 1)
+    open(mp, "w").write(s2)
+
+# ---- ringtone for "your turn" (generated here, no extra file to upload): ~30 s phone-style ring ----
+import struct, wave
+os.makedirs(f"{RES}/raw", exist_ok=True)
+RATE, DUR = 16000, 30
+samples = []
+for n in range(RATE * DUR):
+    t = n / RATE
+    ph = t % 1.5                                   # one "ring" cycle = 1.5 s: three beeps then rest
+    v = 0.0
+    for k in range(3):
+        a = k * 0.36
+        if a <= ph < a + 0.24:
+            x = ph - a
+            env = min(1.0, x / 0.01, (0.24 - x) / 0.03)
+            v = env * (0.6 * math.sin(2 * math.pi * 1175 * t) + 0.4 * math.sin(2 * math.pi * 1568 * t))
+    samples.append(int(max(-1, min(1, v * 0.95)) * 32767))
+with wave.open(f"{RES}/raw/ring.wav", "wb") as wf:
+    wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(RATE)
+    wf.writeframes(struct.pack("<%dh" % len(samples), *samples))
+print("ring.wav created")
+
 # Firebase push config (optional)
 if os.path.exists("google-services.json"):
     shutil.copy("google-services.json", "android/app/google-services.json")
