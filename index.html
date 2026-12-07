@@ -1036,7 +1036,7 @@
   .self-add-hint { color: var(--muted); font-size: 12.5px; margin-bottom: 12px; }
   .self-add-done { font-weight: 600; color: var(--em); text-align: center; padding: 8px 0; }
 
-  #selfadd-ctl { grid-column: 1 / -1; padding: 14px 16px; margin: 0; }
+  #selfadd-ctl, #bio-ctl { grid-column: 1 / -1; padding: 14px 16px; margin: 0; }
   #panel-queue.selfadd-on .add-row { display: none; }
 
   /* mid: النوافذ والبطاقة الترحيبية بتمويه أخف، وخلفية النافذة تتلاشى بلا تمويه متحرك */
@@ -1549,7 +1549,7 @@
         <h2>لوحة التحكم</h2>
         <p id="admin-count">٠ في الانتظار</p>
       </div>
-      <button class="logout-btn" onclick="logout()">خروج</button>
+      <button class="logout-btn" onclick="leaveAdmin()">خروج</button>
     </div>
     <!-- تابات الأدمن -->
     <div class="admin-tabs">
@@ -1582,6 +1582,15 @@
             <div class="look-hint">عند التفعيل يسجّل الزبائن أسماءهم من شاشتهم، ويختفي شريط الإضافة هنا.</div>
           </div>
           <button class="switch" id="selfadd-toggle" role="switch" aria-checked="false" aria-label="تسجيل الزبائن لأنفسهم"></button>
+        </div>
+      </div>
+      <div class="tile look-tile" id="bio-ctl" style="display:none">
+        <div class="rgb-row">
+          <div>
+            <div class="look-title">الدخول بالبصمة</div>
+            <div class="look-hint">بعد إدخال كلمة السر مرة واحدة، تفتح اللوحة بالبصمة بدل كلمة السر ما دام التطبيق شغّالاً.</div>
+          </div>
+          <button class="switch" id="bio-toggle" role="switch" aria-checked="false" aria-label="الدخول بالبصمة"></button>
         </div>
       </div>
       <div class="add-row">
@@ -2512,9 +2521,146 @@ function showAdmin() {
   document.getElementById('view-admin').classList.add('show');
   renderAdmin();
   scheduleDispatch();
+  try { updateBioUI(); } catch(e) {}
 }
 
+// ── جلسة الأدمن: كلمة السر مرة واحدة ما دام التطبيق/الهاتف شغّالاً ──
+// تُحفظ في sessionStorage: تبقى عند التنقل بين الشاشات، وتزول عند إغلاق التطبيق أو إطفاء الهاتف
+var SESS_KEY = 'bt_admin_ok';
+function sessionUnlocked() {
+  try {
+    if (sessionStorage.getItem(SESS_KEY) !== '1') return false;
+    if (ADMIN_EMAIL) return !!(firebase.auth && firebase.auth().currentUser);
+    return true;
+  } catch(e) { return false; }
+}
+function setSessionUnlocked(v) {
+  try { if (v) sessionStorage.setItem(SESS_KEY, '1'); else sessionStorage.removeItem(SESS_KEY); } catch(e) {}
+}
+// ── البصمة (WebAuthn) كتحقق سريع بدل كلمة السر ──
+// قفل محلي على الجهاز: تُسجَّل البصمة مرة واحدة بعد كلمة السر، وتبقى مسجّلة حتى بعد إغلاق التطبيق.
+// إن لم يدعمها الجهاز أو فشلت، يرجع التطبيق لطلب كلمة السر.
+var BIO_KEY = 'bt_bio_id', BIO_OFF = 'bt_bio_off', _bioFailed = false;
+function _b64e(buf) { var b=new Uint8Array(buf), s=''; for (var i=0;i<b.length;i++) s+=String.fromCharCode(b[i]); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+function _b64d(str) { str=str.replace(/-/g,'+').replace(/_/g,'/'); while (str.length%4) str+='='; var s=atob(str), b=new Uint8Array(s.length); for (var i=0;i<s.length;i++) b[i]=s.charCodeAt(i); return b; }
+// ── التطبيق (Capacitor): بصمة أندرويد الأصلية عبر إضافة BiometricAuth ──
+var _nb = null;
+function nativeBio() {
+  if (_nb) return _nb;
+  try {
+    if (!IS_NATIVE || !window.Capacitor) return null;
+    if (window.Capacitor.isPluginAvailable && !window.Capacitor.isPluginAvailable('BiometricAuth')) return null;
+    _nb = (window.Capacitor.Plugins && window.Capacitor.Plugins.BiometricAuth) || window.Capacitor.registerPlugin('BiometricAuth');
+  } catch(e) { _nb = null; }
+  return _nb;
+}
+function nativeBioAsk() {
+  return nativeBio().authenticate({
+    reason: 'تأكيد الهوية للدخول للوحة التحكم',
+    cancelTitle: 'إلغاء',
+    allowDeviceCredential: false,
+    androidTitle: 'لوحة التحكم',
+    androidSubtitle: 'ضع إصبعك على المستشعر'
+  });
+}
+// ── الموقع (المتصفح): WebAuthn ──
+async function bioSupported() {
+  try {
+    if (IS_NATIVE) {                       // داخل التطبيق: البصمة الأصلية فقط
+      var nb = nativeBio();
+      if (!nb) return false;
+      var r = await nb.checkBiometry();
+      return !!(r && r.isAvailable);
+    }
+    if (!window.PublicKeyCredential || !navigator.credentials || !window.isSecureContext) return false;
+    return !!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable());
+  } catch(e) { return false; }
+}
+function bioRegistered() { try { return !!localStorage.getItem(BIO_KEY); } catch(e) { return false; } }
+async function bioRegister() {
+  try {
+    if (IS_NATIVE) {
+      await nativeBioAsk();                // يؤكّد أن البصمة تعمل ثم يحفظ التفعيل
+      localStorage.setItem(BIO_KEY, 'native');
+      try { localStorage.removeItem(BIO_OFF); } catch(e) {}
+      return true;
+    }
+    var cred = await navigator.credentials.create({ publicKey: {
+      challenge: crypto.getRandomValues(new Uint8Array(32)),
+      rp: { name: 'Barber Queue', id: location.hostname },
+      user: { id: crypto.getRandomValues(new Uint8Array(16)), name: 'admin', displayName: 'الحلاق' },
+      pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+      authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' },
+      attestation: 'none', timeout: 60000
+    }});
+    localStorage.setItem(BIO_KEY, _b64e(cred.rawId));
+    try { localStorage.removeItem(BIO_OFF); } catch(e) {}
+    return true;
+  } catch(e) { return false; }
+}
+async function bioVerify() {
+  try {
+    var id = localStorage.getItem(BIO_KEY);
+    if (!id) return false;
+    if (id === 'native') {
+      if (!nativeBio()) return false;
+      await nativeBioAsk();
+      return true;
+    }
+    if (IS_NATIVE) return false;
+    await navigator.credentials.get({ publicKey: {
+      challenge: crypto.getRandomValues(new Uint8Array(32)),
+      allowCredentials: [{ type: 'public-key', id: _b64d(id), transports: ['internal'] }],
+      userVerification: 'required', timeout: 60000
+    }});
+    return true;
+  } catch(e) { return false; }
+}
+async function updateBioUI() {
+  var ctl = document.getElementById('bio-ctl'), tg = document.getElementById('bio-toggle');
+  if (!ctl || !tg) return;
+  var ok = await bioSupported();
+  ctl.style.display = ok ? '' : 'none';
+  var on = bioRegistered();
+  tg.classList.toggle('on', on); tg.setAttribute('aria-checked', on ? 'true' : 'false');
+}
+async function toggleBio() {
+  if (bioRegistered()) {
+    try { localStorage.removeItem(BIO_KEY); localStorage.setItem(BIO_OFF, '1'); } catch(e) {}
+  } else {
+    await bioRegister();
+  }
+  updateBioUI();
+}
+document.addEventListener('click', function (e) {
+  if (e.target.closest && e.target.closest('#bio-toggle')) toggleBio();
+});
+// بعد نجاح كلمة السر: سجّل البصمة تلقائياً إن كانت مدعومة ولم يطفئها الحلاق يدوياً
+function maybeRegisterBio() {
+  var off = false; try { off = localStorage.getItem(BIO_OFF) === '1'; } catch(e) {}
+  if (off || (bioRegistered() && !_bioFailed)) return;
+  bioSupported().then(function (ok) {
+    if (!ok) return;
+    _bioFailed = false;
+    bioRegister().then(updateBioUI);
+  });
+}
+// دخول الأدمن المتكرر داخل الجلسة: بالبصمة إن كانت مسجّلة، وإلا مباشرة؛ وعند فشلها كلمة السر
+async function enterWithBio() {
+  if (bioRegistered()) {
+    var ok = await bioVerify();
+    if (!ok) { _bioFailed = true; showLogin(); return; }
+  }
+  openAdminDirect();
+}
+
+// الدخول للوحة التحكم مباشرة دون كلمة سر (الجلسة ما زالت مفتوحة)
+function openAdminDirect() { isAdmin = true; showAdmin(); }
+// الخروج لشاشة الزبائن مع إبقاء الجلسة مفتوحة
+function leaveAdmin() { isAdmin = false; showPublic(); }
+
 function logout() {
+  setSessionUnlocked(false);
   isAdmin=false; loginAttempts=0; loginLocked=false;
   try { if (ADMIN_EMAIL && firebase.auth && firebase.auth().currentUser) firebase.auth().signOut(); } catch(e) {}
   var inp=document.getElementById('pw-input');
@@ -2536,7 +2682,7 @@ async function tryLogin() {
     // دخول حقيقي عبر Firebase Authentication (والحماية الفعلية تكون في قواعد قاعدة البيانات)
     try {
       if (!firebase.auth) throw { code: 'auth/unavailable' };
-      await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.NONE);
+      await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.SESSION);
       await firebase.auth().signInWithEmailAndPassword(ADMIN_EMAIL, inp.value);
       ok = true;
     } catch(e) {
@@ -2550,6 +2696,8 @@ async function tryLogin() {
 
   if (ok) {
     isAdmin=true; loginAttempts=0;
+    setSessionUnlocked(true);
+    maybeRegisterBio();
     inp.value=''; err.textContent='';
     document.getElementById('btn-login').classList.remove('visible');
     for(var i=0;i<5;i++) document.getElementById('at'+i).classList.remove('used');
@@ -2582,7 +2730,7 @@ document.getElementById('logo-tap').addEventListener('click', function() {
   if (tapCount>=7) {
     tapCount=0;
     for(var j=0;j<7;j++) document.getElementById('d'+j).classList.remove('lit');
-    showLogin();
+    if (sessionUnlocked()) enterWithBio(); else showLogin();
     return;
   }
   tapTimer = setTimeout(function() {
