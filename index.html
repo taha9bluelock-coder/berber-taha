@@ -1886,15 +1886,37 @@ function _bgHint(force) {
       '<div style="font-size:13px;line-height:1.8;color:#b9c4bd">بعض الهواتف توقف التطبيق عند إغلاقه وتمنع الإشعارات. فعّل الخطوتين التاليتين مرة واحدة فقط:</div>' +
       '<button id="bg-h1" style="' + btn + 'background:linear-gradient(180deg,#5fe9a0,#2fcf76);color:#06150c">1) السماح بالعمل في الخلفية</button>' +
       '<button id="bg-h2" style="' + btn + 'background:#1c2420;color:#eef2ef">2) تشغيل التطبيق تلقائياً</button>' +
+      '<button id="bg-h4" style="' + btn + 'background:#1c2420;color:#eef2ef">3) تفعيل صوت الرنين والنوافذ المنبثقة</button>' +
       '<div style="font-size:12px;line-height:1.7;color:#8fa096;margin-top:12px">ونصيحة: من قائمة التطبيقات الحديثة اضغط على التطبيق مطولاً واختر «قفل»، ولا تسحبه للإغلاق.</div>' +
       '<button id="bg-h3" style="' + btn + 'background:transparent;color:#8fa096;height:40px">تم</button></div>';
     document.body.appendChild(v);
     document.getElementById('bg-h1').onclick = function () { N.requestIgnoreBattery(); };
     document.getElementById('bg-h2').onclick = function () { N.openAutoStart(); };
+    document.getElementById('bg-h4').onclick = function () {
+      try { N.openRingChannelSettings().catch(function () { N.openAppSettings(); }); } catch (e) { try { N.openAppSettings(); } catch (e2) {} }
+    };
     document.getElementById('bg-h3').onclick = function () {
       try { localStorage.setItem('bt_bg_hint_v1', '1'); } catch (e) {}
       v.remove();
     };
+  } catch (e) {}
+}
+// يفحص هل البطارية تقتل التطبيق أو قناة الرنين مكتومة؛ إن وُجدت مشكلة يُظهر النافذة (مرة كل 24 ساعة كحد أقصى)
+async function _bgHintCheck() {
+  try {
+    var N = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.BTNative;
+    if (!N) return;
+    var bad = false;
+    try { var b = await N.isIgnoringBattery(); if (b && b.value === false) bad = true; } catch (e) {}
+    try {
+      var s = await N.ringChannelStatus();
+      if (s && (s.silent || s.appEnabled === false || (s.importance >= 0 && s.importance < 4))) bad = true;
+    } catch (e) {}
+    if (!bad) return;
+    var last = Number(localStorage.getItem('bt_bg_hint_ts')) || 0;
+    if (Date.now() - last < 86400000) return;
+    localStorage.setItem('bt_bg_hint_ts', String(Date.now()));
+    _bgHint(true);
   } catch (e) {}
 }
 async function _initNativePush() {
@@ -1926,7 +1948,7 @@ async function _initNativePush() {
       setTimeout(function(){ rej(new Error('timeout')); }, 15000);
       PN.register().catch(rej);
     });
-    setTimeout(_bgHint, 800);
+    setTimeout(_bgHintCheck, 800);
   } catch(e) { console.warn('Native push init error:', e); }
 }
 
@@ -2341,7 +2363,7 @@ var _dispTimer = null, _dispBusy = false, _dispSince = 0;
 function scheduleDispatch() {
   if (!isAdmin) return;
   clearTimeout(_dispTimer);
-  _dispTimer = setTimeout(dispatchReminders, 700);
+  _dispTimer = setTimeout(dispatchReminders, 150);
 }
 function _needsPush(prev, idx) {
   if (prev === undefined || prev === null) return true;
@@ -2868,7 +2890,7 @@ async function _fireLocalNotif(title, body, ring) {
         id: Math.floor(Math.random() * 2147483000),
         title: title, body: body,
         smallIcon: 'ic_stat_notify', iconColor: '#3DDC84',
-        channelId: ring ? 'turn_ring' : undefined
+        channelId: ring ? 'turn_ring_v2' : undefined
       }]});
     } catch(e) { console.warn('Local notif error:', e); }
     return;

@@ -62,12 +62,16 @@ async function accessToken() {
 }
 
 // ── التحقق من أن الطلب من الأدمن (توكن Firebase Auth) ──
+const _adminCache = new Map();           // idToken -> وقت انتهاء الصلاحية بالمللي ثانية
+const ADMIN_CACHE_MS = 5 * 60 * 1000;
 async function verifyAdmin(event) {
   const adminUid = process.env.ADMIN_UID;
   if (!adminUid) return { ok: true, warn: 'ADMIN_UID غير مضبوط — الطلبات غير موثّقة' };
   const h = event.headers || {};
   const m = /^Bearer\s+(.+)$/i.exec(h.authorization || h.Authorization || '');
   if (!m) return { ok: false, status: 401, error: 'missing token' };
+  const hit = _adminCache.get(m[1]);
+  if (hit && hit > Date.now()) return { ok: true };
   const key = process.env.FIREBASE_WEB_API_KEY;
   if (!key) throw new Error('FIREBASE_WEB_API_KEY غير مضبوط');
   const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + encodeURIComponent(key), {
@@ -79,6 +83,8 @@ async function verifyAdmin(event) {
   const d = await r.json().catch(() => ({}));
   const u = d && d.users && d.users[0];
   if (!u || u.localId !== adminUid || u.disabled) return { ok: false, status: 403, error: 'forbidden' };
+  if (_adminCache.size > 20) _adminCache.clear();
+  _adminCache.set(m[1], Date.now() + ADMIN_CACHE_MS);
   return { ok: true };
 }
 
@@ -129,7 +135,7 @@ async function sendOne(token, msg, projectId, at, siteUrl) {
         notification: { title: msg.title, body: msg.text },
         data: { type: msg.type },
         android: { priority: 'HIGH', ttl: msg.ttl + 's', notification: msg.type === 'turn'
-          ? { channel_id: 'turn_ring', sound: 'ring' }
+          ? { channel_id: 'turn_ring_v2', sound: 'ring', notification_priority: 'PRIORITY_MAX', visibility: 'PUBLIC' }
           : { channel_id: 'turns', sound: 'default' } },
         webpush: {
           headers: { TTL: String(msg.ttl), Urgency: 'high' },
@@ -174,6 +180,8 @@ exports.handler = async function (event) {
   if ((event.body || '').length > 100000) return json(413, { ok: false, error: 'Payload too large' });
 
   try {
+    const tokP = accessToken();          // يبدأ فوراً بالتوازي مع التحقق من الأدمن
+    tokP.catch(function () {});          // لا نترك رفضاً غير معالَج إن فشل التحقق أولاً
     const auth = await verifyAdmin(event);
     if (!auth.ok) return json(auth.status, { ok: false, error: auth.error });
 
@@ -192,7 +200,7 @@ exports.handler = async function (event) {
     if (!msg) return json(400, { ok: false, error: 'Missing name' });
 
     const sa = serviceAccount();
-    const at = await accessToken();
+    const at = await tokP;
     const siteUrl = process.env.SITE_URL || '';
 
     let sent = 0, failed = 0;

@@ -281,17 +281,28 @@ public class BTNativePlugin extends Plugin {
         }
     }
 
+    private static final String RING_CH = "turn_ring_v2";
+
     @PluginMethod
     public void createRingChannel(PluginCall call) {
         try {
             if (Build.VERSION.SDK_INT >= 26) {
                 NotificationManager nm = (NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE);
-                Uri snd = Uri.parse(ContentResolver.SCHEME_ANDROID_RESOURCE + "://" + getContext().getPackageName() + "/raw/ring");
+                // القناة القديمة قد تكون أُنشئت بإعدادات خاطئة أو كُتم صوتها، ولا يمكن تعديلها برمجياً: نحذفها
+                try {
+                    nm.deleteNotificationChannel("turn_ring");
+                } catch (Throwable ignored) {
+                }
+                String pkg = getContext().getPackageName();
+                int resId = getContext().getResources().getIdentifier("ring", "raw", pkg);
+                Uri snd = resId != 0
+                        ? Uri.parse(ContentResolver.SCHEME_ANDROID_RESOURCE + "://" + pkg + "/" + resId)
+                        : Settings.System.DEFAULT_NOTIFICATION_URI;
                 AudioAttributes aa = new AudioAttributes.Builder()
                         .setUsage(AudioAttributes.USAGE_ALARM)
                         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                         .build();
-                NotificationChannel ch = new NotificationChannel("turn_ring", "دورك - رنين", NotificationManager.IMPORTANCE_HIGH);
+                NotificationChannel ch = new NotificationChannel(RING_CH, "دورك - رنين", NotificationManager.IMPORTANCE_HIGH);
                 ch.setDescription("رنين عالٍ عندما يحين دورك");
                 ch.setSound(snd, aa);
                 ch.enableVibration(true);
@@ -306,6 +317,50 @@ public class BTNativePlugin extends Plugin {
                 nm.createNotificationChannel(ch);
             }
         } catch (Throwable ignored) {
+        }
+        call.resolve();
+    }
+
+    // حالة قناة الرنين: هل صوتها مكتوم أو أهميتها منخفضة أو الإشعارات معطّلة للتطبيق؟
+    @PluginMethod
+    public void ringChannelStatus(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("importance", -1);
+        r.put("silent", false);
+        r.put("appEnabled", true);
+        try {
+            NotificationManager nm = (NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE);
+            if (Build.VERSION.SDK_INT >= 24) {
+                r.put("appEnabled", nm.areNotificationsEnabled());
+            }
+            if (Build.VERSION.SDK_INT >= 26) {
+                NotificationChannel ch = nm.getNotificationChannel(RING_CH);
+                if (ch != null) {
+                    r.put("importance", ch.getImportance());
+                    r.put("silent", ch.getSound() == null);
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        call.resolve(r);
+    }
+
+    // يفتح إعدادات قناة الرنين مباشرة ليفعّل الزبون الصوت/النوافذ المنبثقة
+    @PluginMethod
+    public void openRingChannelSettings(PluginCall call) {
+        try {
+            Intent i;
+            if (Build.VERSION.SDK_INT >= 26) {
+                i = new Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS);
+                i.putExtra(Settings.EXTRA_APP_PACKAGE, getContext().getPackageName());
+                i.putExtra(Settings.EXTRA_CHANNEL_ID, RING_CH);
+            } else {
+                i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getContext().getPackageName()));
+            }
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+        } catch (Throwable t) {
+            openDetails();
         }
         call.resolve();
     }
