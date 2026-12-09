@@ -10,7 +10,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✂️</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Playpen+Sans+Arabic:wght@300..800&display=swap" rel="stylesheet">
 <style>
   /* ════════════════════════════════════════════════════════════
      Berber Taha — Dark Minimalism · Liquid Glass · Bento Grid
@@ -1118,6 +1118,102 @@
   }
   /* حبيبات الخلفية تُلغى والبقع الضوئية تبقى طبقة ثابتة واحدة */
   html.native body::before { will-change: auto; transform: translateZ(0); }
+
+  /* ═══ طبقة التحسين البصري — خط يد عربي · زجاج أدفأ · إيقاع التذاكر ═══ */
+  :root {
+    --f-body: 'Playpen Sans Arabic', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+    --f-disp: 'Aref Ruqaa', 'Playpen Sans Arabic', serif;
+    --text: #f3f6f1; --muted: #a0ada3; --muted2: #7d8b82; --gold: #dcbd7c;
+    --glass-bg: linear-gradient(160deg, rgba(255,255,255,.10), rgba(255,255,255,.03) 52%, rgba(255,255,255,.07));
+    --glass-blur: blur(26px) saturate(180%);
+    --glass-shadow: inset 0 1px 0 rgba(255,255,255,.2), inset 0 -1px 0 rgba(255,255,255,.04), 0 22px 44px -22px rgba(0,0,0,.85), 0 2px 6px rgba(0,0,0,.25);
+    --r-tile: 32px; --r-in: 22px;
+    color-scheme: dark;
+  }
+  html { -webkit-text-size-adjust: 100%; }
+  body { font-family: var(--f-body); line-height: 1.65; font-synthesis: none; }
+  button, input, textarea, select { font-family: inherit; }
+  ::selection { background: rgba(var(--em-rgb), .35); color: #fff; }
+  .snack { font-family: var(--f-body); }
+
+  body::before {
+    background:
+      radial-gradient(640px 480px at 90% -6%, rgba(var(--em-rgb), .14), transparent 70%),
+      radial-gradient(560px 460px at 4% 102%, rgba(220,189,124,.09), transparent 70%),
+      radial-gradient(420px 360px at 50% 48%, rgba(var(--em-rgb), .035), transparent 75%);
+  }
+
+  /* الخط: يد لاتينية/عربية للنص، رقعة للأسماء الكبيرة */
+  .shop-name, .splash-shop-name { font-family: var(--f-body); font-weight: 500; letter-spacing: 0; }
+  .hero-card-name, .r-name { font-family: var(--f-disp); font-weight: 700; letter-spacing: 0; line-height: 1.35; text-wrap: balance; }
+  .hero-card-name { font-size: clamp(38px, 11.5vw, 56px); }
+  .r-name { font-size: 30px; }
+  .result-now .r-name { font-size: 36px; }
+  .queue-name { font-size: 16px; }
+  .shop-sub, .r-sub { font-size: 14px; }
+  .splash-custom-msg, .confirm-sub { text-wrap: pretty; }
+
+  /* البطاقات */
+  .tile-brand { background: radial-gradient(280px 150px at 0% 0%, rgba(220,189,124,.12), transparent 70%), var(--glass-bg); }
+  .hero-card {
+    padding: 26px 24px 22px; gap: 8px;
+    background:
+      radial-gradient(340px 200px at 100% 0%, rgba(var(--em-rgb), .24), transparent 70%),
+      radial-gradient(260px 160px at 0% 100%, rgba(220,189,124,.08), transparent 70%),
+      var(--glass-bg);
+  }
+  .hero-card-label { font-size: 14px; }
+  .splash-card { border-radius: 40px; }
+
+  /* قائمة الانتظار على شكل تذاكر مثقّبة */
+  .queue-row + .queue-row::before { height: 0; background: none; border-top: 2px dotted rgba(255,255,255,.14); inset-inline: 18px; }
+  .queue-num {
+    min-width: 40px; height: 40px; border-radius: 14px; font-family: var(--f-disp); font-size: 19px; color: var(--text);
+    background: linear-gradient(160deg, rgba(255,255,255,.11), rgba(255,255,255,.03));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.14), inset 0 0 0 1px rgba(255,255,255,.06);
+  }
+  .queue-row:first-child .queue-num {
+    color: var(--on-em); background: linear-gradient(180deg, var(--em-hi), var(--em-lo));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 8px 18px -8px rgba(var(--em-rgb), .7);
+  }
+  .queue-before-badge { background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
+
+  /* الأزرار والحقول */
+  #btn-splash-enter, .btn-next, .btn-status-save, .btn-login, .btn-copy-url, .btn-add, .btn-search-mini, .m-pdf, .m-price-save {
+    box-shadow: inset 0 1.5px 0 rgba(255,255,255,.6), inset 0 -2px 0 rgba(0,0,0,.14), 0 14px 30px -12px rgba(var(--em-rgb), .7);
+  }
+  .search-input-mini, .sa-input, .m-price-input {
+    background: rgba(0,0,0,.34);
+    box-shadow: inset 0 2px 4px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.08);
+  }
+
+  /* إتاحة الوصول */
+  :where(button, a, input, textarea, [tabindex]):focus-visible { outline: 2px solid var(--em); outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+
+
+  /* ═══ سلاسة التطبيق (WebView): رسم أقل وإعادة تخطيط أقل ═══ */
+  html.native, html.lite { --glass-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 10px 20px -12px rgba(0,0,0,.7); }
+  html.native body::after, html.lite body::after { display: none; }
+  html.native .queue-row, html.native #view-public :is(.tile, .hero-card, .queue-list-wrap, .more-waiting, .search-mini-wrap) { contain: layout style; }
+  html.native :is(.dock, .admin-tabs) { will-change: transform; }
+  @keyframes nameInSoft { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  html.native .hero-card.swap .hero-card-name { animation-name: nameInSoft; }
+
+  /* ═══ منع الشريط الأسود عند التمرير ═══
+     1) الطبقات الثابتة بطول أكبر نافذة: عند انكماش شريط عنوان المتصفح لا يبقى فراغ يظهر بلون الخلفية
+     2) حبيبات الخلفية ملغاة (شفافيتها 3.5% وتومض أثناء التمرير)
+     3) فلتر SVG خلف عدسة القائمة ملغى: يرسم مستطيلاً داكناً (feFlood) عند التمرير في كروم */
+  body::after { display: none; }
+  @supports (height: 100lvh) {
+    body::before { inset: 0 0 auto 0; height: 100lvh; }
+    body, .app, #view-login { min-height: 100lvh; }
+  }
+  html.lens-refract:not(.lite) .dock-lens,
+  html.lens-refract:not(.lite) .lens-moving .dock-lens { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .dock, .admin-tabs { will-change: transform; }
 </style>
 </head>
 <body>
