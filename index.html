@@ -2316,6 +2316,18 @@ const APP_CONFIG = {
   // رابط الموقع العام (يُستعمل في QR ونسخ الرابط داخل التطبيق)
   PUBLIC_URL: 'https://benyahiatahallhihaqa.netlify.app/'
 };
+// لوحة المفاتيح لا تظهر إلا بلمس خانة الكتابة: لا نُركّز برمجياً إلا إذا كان آخر ضغط بالفأرة
+// (لا نعتمد على تخمين نوع الجهاز: بعض الهواتف تعلن أن مؤشرها «دقيق» كالفأرة)
+var _lastPointer = '';
+document.addEventListener('pointerdown', function (e) { _lastPointer = e.pointerType; }, true);
+function _softFocus(el) {
+  if (el && _lastPointer === 'mouse') { try { el.focus(); } catch (e) {} }
+}
+// عند مغادرة التطبيق نُلغي تركيز الخانة، حتى لا يعيد الهاتف فتح اللوحة وحده عند الرجوع
+document.addEventListener('visibilitychange', function () {
+  var a = document.activeElement;
+  if (document.hidden && a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) a.blur();
+});
 function apiUrl(path) {
   var b = APP_CONFIG.API_BASE;
   if (!b) return path;
@@ -2461,7 +2473,7 @@ async function _bgHintCheck() {
 }
 async function _initNativePush() {
   try {
-    var PN = window.Capacitor.Plugins.PushNotifications;
+    window._pushErr = ''; var PN = window.Capacitor.Plugins.PushNotifications;
     var perm = await PN.checkPermissions();
     if (perm.receive !== 'granted') perm = await PN.requestPermissions();
     if (perm.receive !== 'granted') return;
@@ -2480,7 +2492,7 @@ async function _initNativePush() {
       });
       // أندرويد لا يعرض إشعار FCM والتطبيق مفتوح، فنعرضه كإشعار محلي
       PN.addListener('pushNotificationReceived', function(n) {
-        _fireLocalNotif(n.title || '✂️ تحديث', n.body || '', !!(n.data && n.data.type === 'turn'));
+        _onForegroundPush(n.title, n.body, n.data && n.data.type);
       });
     }
     await new Promise(function(res, rej) {
@@ -2489,17 +2501,17 @@ async function _initNativePush() {
       PN.register().catch(rej);
     });
     setTimeout(_bgHintCheck, 800);
-  } catch(e) { console.warn('Native push init error:', e); }
+  } catch(e) { window._pushErr = (e && e.message) || String(e); console.warn('Native push init error:', e); }
 }
 
 async function _initFCM() {
   if (IS_NATIVE) return _initNativePush();
   try {
     if (!('Notification' in window)) return;
-    var swReg;
+    var swReg; window._pushErr = '';
     if ('serviceWorker' in navigator) {
       swReg = await navigator.serviceWorker.register('firebase-messaging-sw.js')
-        .catch(function(e) { console.warn('SW register error:', e); });
+        .catch(function(e) { window._pushErr = 'firebase-messaging-sw.js غير موجود على الموقع'; console.warn('SW register error:', e); });
     }
     const messaging = firebase.messaging();
     const VAPID_KEY = 'BCfhEBhmihZnjjC5kFhEdteNrlxEK7mZDnsaNtTkyPjmNMdL32LekXQjd6T2hvz0BAMRrfapLPfcl-eiqU7GivA';
@@ -2508,10 +2520,10 @@ async function _initFCM() {
     const token = await messaging.getToken({ vapidKey: VAPID_KEY, serviceWorkerRegistration: swReg });
     if (token) { window._fcmToken = token; console.log('FCM Token:', token); }
     messaging.onMessage(function(payload) {
-      const n = payload.notification || {};
-      _fireLocalNotif(n.title || '✂️ تحديث', n.body || '');
+      const n = payload.notification || payload.data || {};
+      _onForegroundPush(n.title, n.body, payload.data && payload.data.type);
     });
-  } catch(e) { console.warn('FCM init error:', e); }
+  } catch(e) { window._pushErr = window._pushErr || (e && (e.code || e.message)) || String(e); console.warn('FCM init error:', e); }
 }
 
 // سجّل Service Worker لـ FCM — يُسجَّل فقط عند طلب الإشعارات
@@ -2892,7 +2904,7 @@ function addPerson() {
   inp.value = '';
   var order = serverNow();
   qRef.push({ name:name, ts:order, order:order });
-  inp.focus();
+  _softFocus(inp);
 }
 
 // تقديم/تأخير زبون خطوة واحدة (يعمل باللمس، بديل السحب)
@@ -3450,7 +3462,11 @@ function rsPaint() { [].forEach.call(rsBoxes(), function(i) { i.classList.toggle
 function rsClearBoxes(focus) {
   [].forEach.call(rsBoxes(), function(i) { i.value = ''; });
   rsPaint();
-  if (focus) setTimeout(function() { var f = rsBoxes()[0]; if (f && rs.step === 'code') f.focus(); }, 60);
+  if (focus) setTimeout(function() {
+    var f = rsBoxes()[0]; if (!f || rs.step !== 'code') return;
+    if ($rs('rs-code').contains(document.activeElement)) f.focus();   // يكتب داخل خانات الرمز أصلاً: ارجع لأولها
+    else _softFocus(f);
+  }, 60);
 }
 // أرقام عربية/فارسية (٠-٩ ۰-۹) تُحوَّل إلى لاتينية، وأي شيء غير الأرقام يُحذف
 function rsDigits(s) {
@@ -3565,7 +3581,7 @@ async function rsVerify() {
   if (r && r.ok) {
     rs.code = code;
     rsPane('pass');
-    setTimeout(function() { var f = $rs('rs-pw1'); if (f && rs.step === 'pass') f.focus(); }, 80);
+    setTimeout(function() { var f = $rs('rs-pw1'); if (f && rs.step === 'pass') _softFocus(f); }, 80);
     return;
   }
   rsErr('rs-err-code', rsMsg(r));
@@ -3715,7 +3731,7 @@ async function _requireNotifPermission(callback) {
       if (window._fcmToken) { var _sn = document.getElementById('snack'); if (_sn) _sn.remove(); }
     }
     if (window._fcmToken) callback();
-    else showSnack('⚠️ تعذّر تفعيل الإشعارات — تأكد من السماح بها من إعدادات التطبيق');
+    else showSnack(_pushFailMsg());
     return;
   }
   if (!('Notification' in window)) {
@@ -3728,7 +3744,7 @@ async function _requireNotifPermission(callback) {
   if (window._fcmToken) {
     callback();
   } else {
-    showSnack('⚠️ تعذّر الحصول على إذن الإشعارات — جرب مرة أخرى');
+    showSnack(_pushFailMsg());
   }
 }
 
@@ -3737,9 +3753,10 @@ function _sendPush(payload) {
   postNotify(payload)
     .then(function(r){
       console.log('Push sent:', r);
+      if (!r || r.ok === false || r.error) _pushFail((r && (r.error || r.message)) || 'رد غير متوقع من السيرفر');
       if (r && Array.isArray(r.invalid) && r.invalid.length) _pruneTokens(r.invalid);
     })
-    .catch(function(e){ console.warn('Push error:', e); });
+    .catch(function(e){ console.warn('Push error:', e); _pushFail('تعذّر الوصول إلى دالة notify على Netlify'); });
 }
 
 // حذف الرموز التي أبلغ عنها السيرفر أنها ميتة (تطبيق محذوف/رمز منتهٍ) من الاشتراكات
@@ -3782,7 +3799,7 @@ async function toggleGeneralSub() {
     return;
   }
   if (!window._fcmToken) await _initFCM();
-  if (!window._fcmToken) { showSnack('⚠️ لم يتم منح الإذن'); return; }
+  if (!window._fcmToken) { showSnack(_pushFailMsg()); return; }
   generalSubbed = true;
   db.ref('generalSubs/' + _safeKey(window._fcmToken)).set({ token: window._fcmToken, ts: serverNow() });
   _updateGeneralSubBtn();
@@ -3884,14 +3901,12 @@ async function confirmReminder() {
     var idx = queue.findIndex(function(q){ return q.key === key; });
     if (idx >= 0 && idx <= before) {
       db.ref(base + '/notified').set(idx);
-      _fireLocalNotif(
-        idx === 0 ? '✂️ دورك الآن' : '⏳ دورك اقترب!',
-        idx === 0 ? 'تفضّل ' + name : 'بقي ' + idx + (idx===1?' دور':' أدوار') + ' قبل ' + name + ' — استعد 🎉'
-      );
+      notifiedKeys[key] = idx;
+      _localAlert(idx, name);
     }
   } else {
     delete watchedKeys[key]; _saveState(); renderPublic();
-    showSnack('⚠️ لم يُحفظ معرّف الجهاز — أعد المحاولة');
+    showSnack(_pushFailMsg());
   }
 }
 
@@ -3918,36 +3933,103 @@ async function toggleWatch(key, name) {
 var prevQueueLength = null;
 
 function checkWatchedNotifications() {
-  // الإشعارات نفسها تصل من جهاز الأدمن (dispatchReminders) فتعمل والتطبيق مغلق ولا تتكرر.
-  // هنا فقط ننظّف متابعات من خرجوا من القائمة.
+  // الإشعار الأساسي يصل من جهاز الأدمن (dispatchReminders) فيعمل والتطبيق مغلق.
+  // وهنا احتياط: إذا كان التطبيق مفتوحاً وبلغ الدور العتبة ننبّه فوراً حتى لو تأخر الإشعار أو فشل.
   if (!_queueLoaded) return;
-  var changed = false;
+  var changed = false, primed = _watchPrimed;
+  _watchPrimed = true;
   Object.keys(watchedKeys).forEach(function(key) {
-    if (!queue.some(function(q){ return q.key === key; })) {
-      delete watchedKeys[key]; delete notifiedKeys[key]; changed = true;
-    }
+    var idx = queue.findIndex(function(q){ return q.key === key; });
+    if (idx < 0) { delete watchedKeys[key]; delete notifiedKeys[key]; changed = true; return; }
+    var w = watchedKeys[key];
+    if (idx > w.before || !_needsPush(notifiedKeys[key], idx)) return;
+    notifiedKeys[key] = idx;
+    if (primed && !document.hidden) _localAlert(idx, w.name);   // أول فحص بعد الفتح يسجّل فقط
   });
   if (changed) _saveState();
 }
 
+// ── رنين داخل التطبيق: صوت مولَّد بلا ملفات، يعمل والتطبيق مفتوح (أندرويد والموقع والأيفون) ──
+var _ac = null, _lastLocalAlert = 0, _watchPrimed = false, _pushErrTs = 0;
+function _audioUnlock() {
+  try {
+    if (!_ac) { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; _ac = new AC(); }
+    if (_ac.state === 'suspended') _ac.resume();
+  } catch (e) {}
+}
+['pointerdown', 'touchend', 'keydown'].forEach(function (ev) { document.addEventListener(ev, _audioUnlock, { passive: true }); });
+function playRing() {
+  try {
+    _audioUnlock(); if (!_ac) return;
+    var t = _ac.currentTime + 0.05;
+    for (var r = 0; r < 4; r++) {
+      [0, 0.3].forEach(function (off) {
+        [880, 1320].forEach(function (f) {
+          var o = _ac.createOscillator(), g = _ac.createGain();
+          o.type = 'sine'; o.frequency.value = f;
+          g.gain.setValueAtTime(0.0001, t + off);
+          g.gain.exponentialRampToValueAtTime(0.3, t + off + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + off + 0.25);
+          o.connect(g); g.connect(_ac.destination);
+          o.start(t + off); o.stop(t + off + 0.27);
+        });
+      });
+      t += 1.2;
+    }
+  } catch (e) {}
+  try { if (navigator.vibrate) navigator.vibrate([400, 150, 400, 150, 400]); } catch (e) {}
+}
+function _localAlert(idx, name) {
+  _lastLocalAlert = Date.now();
+  _fireLocalNotif(
+    idx === 0 ? '✂️ دورك الآن' : '⏳ دورك اقترب!',
+    idx === 0 ? 'تفضّل ' + name : 'بقي ' + idx + (idx === 1 ? ' دور' : ' أدوار') + ' قبل ' + name + ' — استعد 🎉',
+    idx === 0
+  );
+}
+// إشعار وصل والتطبيق مفتوح: نعرضه محلياً، ولا نكرره إن ظهر التنبيه المحلي قبل لحظات
+function _onForegroundPush(title, body, type) {
+  if ((type === 'turn' || type === 'reminder') && Date.now() - _lastLocalAlert < 90000) return;
+  _fireLocalNotif(title || '✂️ تحديث', body || '', type === 'turn');
+}
+function _pushFailMsg() {
+  var e = String(window._pushErr || '');
+  if (!e) return '⚠️ الإشعارات غير مسموحة — فعّلها من إعدادات ' + (IS_NATIVE ? 'التطبيق' : 'المتصفح');
+  if (/timeout/i.test(e)) return '⚠️ تعذّر تسجيل الجهاز للإشعارات: انتهت المهلة — تحقق من الإنترنت وأعد المحاولة';
+  if (/FirebaseApp|google-services|SERVICE_NOT_AVAILABLE/i.test(e)) return '⚠️ إعداد Firebase ناقص داخل التطبيق (ملف google-services.json)';
+  return '⚠️ تعذّر تسجيل الجهاز للإشعارات: ' + e;
+}
+function _pushFail(msg) {
+  if (!isAdmin || Date.now() - _pushErrTs < 60000) return;
+  _pushErrTs = Date.now();
+  showSnack('⚠️ لم تُرسَل الإشعارات: ' + msg);
+}
 async function _fireLocalNotif(title, body, ring) {
   // التطبيق: إشعار محلي أصلي
   if (IS_NATIVE) {
+    var ch;
     try {
       var LN = window.Capacitor.Plugins.LocalNotifications;
       var p = await LN.checkPermissions();
       if (p.display !== 'granted') p = await LN.requestPermissions();
-      if (p.display !== 'granted') return;
+      if (p.display !== 'granted') { if (ring) playRing(); return; }
+      // أندرويد يُسقط الإشعار بصمت إذا كانت قناته غير موجودة، فنختار قناة موجودة فعلاً
+      try {
+        var ids = ((await LN.listChannels()).channels || []).map(function(c){ return c.id; });
+        ch = (ring && ids.indexOf('turn_ring_v2') !== -1) ? 'turn_ring_v2' : (ids.indexOf('turns') !== -1 ? 'turns' : undefined);
+      } catch (e) { ch = ring ? 'turn_ring_v2' : undefined; }
       await LN.schedule({ notifications: [{
         id: Math.floor(Math.random() * 2147483000),
         title: title, body: body,
         smallIcon: 'ic_stat_notify', iconColor: '#3DDC84',
-        channelId: ring ? 'turn_ring_v2' : undefined
+        channelId: ch
       }]});
     } catch(e) { console.warn('Local notif error:', e); }
+    if (ring && ch !== 'turn_ring_v2') playRing();   // لا توجد قناة رنين: نرنّ من داخل التطبيق
     return;
   }
-  // الموقع: كما كان
+  // الموقع
+  if (ring) playRing();
   if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.getRegistration().then(function(reg) {
@@ -3956,6 +4038,7 @@ async function _fireLocalNotif(title, body, ring) {
         body: body,
         icon: 'https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Barber%20pole/3D/barber_pole_3d.png',
         dir: 'rtl', lang: 'ar', tag: 'berber-reminder', renotify: true,
+        requireInteraction: !!ring, vibrate: ring ? [400, 150, 400, 150, 400] : [200]
       });
     });
   }
@@ -4284,13 +4367,13 @@ function openSearch() {
   window._seT = Date.now();   // تجاهل ضغطة المتصفح التي تلي الفتح مباشرة حتى لا تغلق النافذة
   document.getElementById('search-modal').classList.remove('hidden');
   try { searchName(); } catch (e) {}
-  setTimeout(function () { var i = document.getElementById('search-input'); if (i && !i.value) i.focus(); }, 250);
+  setTimeout(function () { var i = document.getElementById('search-input'); if (i && !i.value) _softFocus(i); }, 250);
 }
 function closeSearch() { document.getElementById('search-modal').classList.add('hidden'); }
 function clearSearch() {
   var i = document.getElementById('search-input');
   if (!i) return;
-  i.value = ''; searchName(); i.focus();
+  i.value = ''; searchName(); _softFocus(i);
 }
 
 // ═══════════════════════════════════════════════
@@ -5143,14 +5226,14 @@ function openSelfAdd() {
   window._saT = Date.now();   // تجاهل ضغطة المتصفح التي تلي الفتح مباشرة حتى لا تغلق النافذة
   renderSelfModal();
   document.getElementById('selfadd-modal').classList.remove('hidden');
-  if (_selfPos() < 0) setTimeout(function () { var i = document.getElementById('self-add-input'); if (i) i.focus(); }, 250);
+  if (_selfPos() < 0) setTimeout(function () { var i = document.getElementById('self-add-input'); if (i) _softFocus(i); }, 250);
 }
 function closeSelfAdd() { document.getElementById('selfadd-modal').classList.add('hidden'); }
 function selfAddName() {
   if (!_settings.selfAdd) return;
   var inp = document.getElementById('self-add-input');
   var name = cleanName(inp.value);
-  if (!name) { inp.focus(); return; }
+  if (!name) { _softFocus(inp); return; }
   var mine = _selfKey();
   if (mine && queue.some(function (q) { return q.key === mine; })) { renderSelfModal(); return; }
   var last = 0; try { last = Number(localStorage.getItem('bt_self_ts')) || 0; } catch (e) {}
