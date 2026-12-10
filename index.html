@@ -1214,12 +1214,320 @@
   html.lens-refract:not(.lite) .dock-lens,
   html.lens-refract:not(.lite) .lens-moving .dock-lens { -webkit-backdrop-filter: none; backdrop-filter: none; }
   .dock, .admin-tabs { will-change: transform; }
+
+  /* ═══════════════════════════════════════════════════════════════
+     طبقة التأثيرات v2 — Skeleton · View Transitions · Frosted Glass · Edge Light · Aurora
+     بصرية فقط. تحترم مستويات الأداء (lite / mid / native) وتفضيل «تقليل الحركة».
+     ═══════════════════════════════════════════════════════════════ */
+
+  /* ── 1) Subtle Gradient: شفق هادئ جدّاً يتحرك ببطء (transform فقط = بلا إعادة رسم) ── */
+  .bg-aurora { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+  @supports (height: 100lvh) { .bg-aurora { inset: 0 0 auto 0; height: 100lvh; } }
+  .bg-aurora i { position: absolute; display: block; border-radius: 50%; will-change: transform; transform: translate3d(0, 0, 0); }
+  .bg-aurora i:nth-child(1) {
+    width: 82vmax; height: 82vmax; top: -38vmax; right: -34vmax;
+    background: radial-gradient(closest-side, rgba(var(--em-rgb), .12), transparent 72%);
+    animation: auroraA 48s ease-in-out infinite alternate;
+  }
+  .bg-aurora i:nth-child(2) {
+    width: 76vmax; height: 76vmax; bottom: -42vmax; left: -36vmax;
+    background: radial-gradient(closest-side, rgba(220,189,124,.085), transparent 72%);
+    animation: auroraB 60s ease-in-out infinite alternate;
+  }
+  .bg-aurora i:nth-child(3) {
+    width: 56vmax; height: 56vmax; top: 30%; left: 24%;
+    background: radial-gradient(closest-side, rgba(120,205,190,.045), transparent 72%);
+    animation: auroraC 74s ease-in-out infinite alternate;
+  }
+  @keyframes auroraA { to { transform: translate3d(-15vw, 13vh, 0) scale(1.18); } }
+  @keyframes auroraB { to { transform: translate3d(17vw, -11vh, 0) scale(1.12); } }
+  @keyframes auroraC { to { transform: translate3d(-11vw, -9vh, 0) scale(1.28); } }
+  html.lite .bg-aurora, html.native .bg-aurora { display: none; }
+  html.mid .bg-aurora i { animation: none; }
+  @media (prefers-reduced-motion: reduce) { .bg-aurora i { animation: none; } }
+
+  /* ── 2) Skeleton Loading: هيكل الصفحة بدل العجلة، وينسحب بنعومة عند وصول البيانات ── */
+  .spinner-wrap { overflow: hidden; transition: opacity .5s ease, visibility 0s linear 0s; }
+  .spinner-wrap.hidden { display: flex !important; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .45s ease, visibility 0s linear .45s; }
+  .spinner-wrap.hidden .sk-tile::after { animation: none; }
+  .sk-bento {
+    width: 100%; max-width: 980px; align-self: flex-start; margin: 0 auto;
+    padding: calc(env(safe-area-inset-top, 0px) + 14px) 14px 0;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+  }
+  .sk-tile {
+    position: relative; overflow: hidden; grid-column: 1 / -1; border-radius: var(--r-tile); padding: 20px;
+    background: var(--glass-bg); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06);
+  }
+  /* لمعة واحدة تعبر البطاقة كلها (transform فقط: رخيصة على المعالج الرسومي) */
+  .sk-tile::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(100deg, transparent 22%, rgba(255,255,255,.085) 50%, transparent 78%);
+    transform: translateX(100%); animation: skSweep 1.6s ease-in-out infinite;
+  }
+  @keyframes skSweep { to { transform: translateX(-100%); } }
+  .sk { display: block; flex-shrink: 0; border-radius: 999px; background: rgba(255,255,255,.075); }
+  .sk-col { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-width: 0; flex: 1; }
+  .sk-brand { display: flex; align-items: center; gap: 18px; padding: 18px 20px; }
+  .sk-logo { width: 92px; height: 92px; border-radius: 30px; }
+  .sk-title { width: 150px; height: 24px; }
+  .sk-sub   { width: 112px; height: 14px; }
+  .sk-pill  { width: 76px; height: 28px; margin-top: 2px; }
+  .sk-hero { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 26px 24px 22px; }
+  .sk-label { width: 92px; height: 14px; }
+  .sk-name  { width: 64%; height: 44px; border-radius: 16px; margin: 6px 0 8px; }
+  .sk-list { display: flex; flex-direction: column; gap: 0; padding: 6px; }
+  .sk-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+  .sk-row + .sk-row { border-top: 2px dotted rgba(255,255,255,.07); }
+  .sk-num   { width: 40px; height: 40px; border-radius: 14px; }
+  .sk-line  { width: 46%; height: 14px; }
+  .sk-line.sk-short { width: 28%; height: 10px; }
+  .sk-badge { width: 88px; height: 28px; margin-inline-start: auto; }
+  .sk-cta { display: grid; place-items: center; padding: 18px; }
+  .sk-cta .sk { width: 44%; height: 16px; }
+  .sk-dock {
+    position: fixed; left: 0; right: 0; margin-inline: auto; width: 232px; height: 64px;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px)); padding: 0 22px; border-radius: 999px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: linear-gradient(155deg, rgba(30,34,32,.92), rgba(13,16,14,.95));
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.07);
+  }
+  .sk-dock .sk { width: 38px; height: 38px; }
+  @media (min-width: 760px) {
+    .sk-bento { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; padding: 28px 24px 0; }
+    .sk-brand { grid-column: span 2; grid-row: span 2; flex-direction: column; justify-content: center; padding: 28px; }
+    .sk-brand .sk-col { align-items: center; flex: none; }
+    .sk-hero { grid-column: span 2; }
+  }
+  /* الحصيلة: أرقام وقوائم هيكلية إلى أن تصل أول بيانات */
+  #panel-money.is-loading :is(.m-inc, .m-cnt, .m-lbl) {
+    color: transparent !important; background: rgba(255,255,255,.075); border-radius: 999px;
+    animation: skPulse 1.3s ease-in-out infinite; pointer-events: none; user-select: none;
+  }
+  #panel-money.is-loading .m-inc small { color: transparent; }
+  #panel-money.is-loading .m-card { align-items: center; }
+  #panel-money.is-loading .m-inc { min-width: 104px; }
+  #panel-money.is-loading .m-cnt { min-width: 64px; }
+  #panel-money.is-loading .m-list { position: relative; min-height: 132px; }
+  #panel-money.is-loading .m-list > * { visibility: hidden; }
+  /* صفّان هيكليان بحواف مدوّرة (الثاني نسخة ظلّية من الأول) */
+  #panel-money.is-loading .m-list::before {
+    content: ''; position: absolute; top: 12px; inset-inline: 12px; height: 44px; border-radius: 18px; pointer-events: none;
+    background: rgba(255,255,255,.075); box-shadow: 0 56px 0 0 rgba(255,255,255,.075);
+    animation: skPulse 1.3s ease-in-out infinite;
+  }
+  @keyframes skPulse { 50% { opacity: .45; } }
+
+  /* ── 3) Frosted Glass: النوافذ المنبثقة زجاج مثلّج (تمويه قوي + صقيع حُبيبي) ──
+     التمويه الخلفي لا يعمل داخل أب له backdrop-filter، لذلك تمويه الستارة انتقل إلى ::before شقيق للنافذة */
+  :root {
+    --frost-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .modal-overlay, .confirm-overlay { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; animation: none; }
+  .modal-overlay::before, .confirm-overlay::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: rgba(3,5,4,.5);
+    -webkit-backdrop-filter: blur(8px) saturate(120%); backdrop-filter: blur(8px) saturate(120%);
+    animation: scrimIn .38s ease both;
+  }
+  @keyframes scrimIn { from { opacity: 0; } to { opacity: 1; } }
+  .modal-box, .confirm-box, .splash-card {
+    background:
+      var(--frost-grain),
+      linear-gradient(165deg, rgba(255,255,255,.15), rgba(255,255,255,.05) 50%, rgba(255,255,255,.10)),
+      linear-gradient(rgba(var(--em-rgb), .045), rgba(var(--em-rgb), .045)),
+      rgba(10,15,12,.40);
+    -webkit-backdrop-filter: blur(38px) saturate(190%) brightness(1.06);
+    backdrop-filter: blur(38px) saturate(190%) brightness(1.06);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.32), inset 0 -1px 0 rgba(255,255,255,.05), 0 34px 70px -26px rgba(0,0,0,.85), 0 2px 8px rgba(0,0,0,.3);
+  }
+  /* نافذة الترحيب: الستارة تتلاشى وحدها فتبقى البطاقة مثلّجة حتى وهي تنزل */
+  #splash-overlay { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  #splash-overlay::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(520px 380px at 85% 8%, rgba(var(--em-rgb), .10), transparent 70%), rgba(4,6,5,.5);
+    -webkit-backdrop-filter: blur(14px) saturate(150%); backdrop-filter: blur(14px) saturate(150%);
+    transition: opacity .5s ease, -webkit-backdrop-filter .5s ease, backdrop-filter .5s ease;
+  }
+  #splash-overlay.hiding { opacity: 1; }
+  #splash-overlay.hiding::before { opacity: 0; -webkit-backdrop-filter: blur(0) saturate(100%); backdrop-filter: blur(0) saturate(100%); }
+  .splash-card { transition: transform .6s var(--enter), filter .5s var(--ease), opacity .42s ease; }
+  #splash-overlay.hiding .splash-card { opacity: 0; }
+  /* احتياط: بلا تمويه خلفي تبقى النافذة مقروءة */
+  html.lite .modal-box, html.lite .confirm-box, html.lite .splash-card { background: linear-gradient(160deg, #1f2622, #131715); }
+  html.lite .modal-overlay::before, html.lite .confirm-overlay::before { background: rgba(3,5,4,.7); }
+  html.mid .modal-overlay, html.mid .confirm-overlay { animation: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  html.mid .modal-overlay::before, html.mid .confirm-overlay::before { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  html.native .modal-overlay::before, html.native .confirm-overlay::before, html.native #splash-overlay::before { display: none; }
+  html.native #splash-overlay.hiding { opacity: 0; }
+  html.native #splash-overlay.hiding .splash-card { opacity: 1; }
+
+  /* ── 4) Edge Lighting: شعاع ضوء يدور حول حافة بطاقة «يُحلق الآن» + توهّج الحافة عند الكتابة ── */
+  @property --edge-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+  @keyframes edgeSpin { to { --edge-a: 360deg; } }
+  html.fx-full:not(.mid):not(.lite):not(.native) .hero-card::after {
+    padding: 1.5px;
+    background:
+      conic-gradient(from var(--edge-a), transparent 0 52%, rgba(var(--amb-rgb, var(--em-rgb)), .55) 76%, rgba(255,255,255,.95) 90%, transparent 97%),
+      radial-gradient(150px circle at var(--mx, 75%) var(--my, -30%), rgba(255,255,255,var(--rim-hi, .38)), transparent 70%),
+      var(--rim);
+    animation: edgeSpin 7s linear infinite;
+  }
+  .add-row, .search-mini-wrap, .m-price-row { transition: box-shadow .35s var(--ease); }
+  .add-row:focus-within, .search-mini-wrap:focus-within {
+    box-shadow: var(--glass-shadow), 0 0 0 1px rgba(var(--em-rgb), .45), 0 0 28px -8px rgba(var(--em-rgb), .5);
+  }
+
+  /* ── 5) Tactile Micro-interactions: الزر يغوص عند الضغط ثم يعود بنطّة نابضة ── */
+  #btn-splash-enter:active, .btn-next:active:not(:disabled), .btn-status-save:active, .btn-login:active,
+  .btn-copy-url:active, .btn-add:active, .btn-search-mini:active, .m-pdf:active:not(:disabled), .m-price-save:active {
+    filter: brightness(.94) saturate(1.06);
+    box-shadow: inset 0 3px 9px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.22), 0 3px 9px -6px rgba(var(--em-rgb), .55);
+  }
+  .btn-confirm-cancel:active, .btn-confirm-ok:active, .logout-btn:active, .chip:active:not(.active), .btn-bell-big:active {
+    box-shadow: inset 0 2px 6px rgba(0,0,0,.32), inset 0 0 0 1px rgba(255,255,255,.08);
+  }
+
+  /* ── 6) View Transitions + Shared Element ──
+     البطاقة العلوية (العلامة ⇄ شريط 404 ⇄ رأس الإدارة) والشريط السفلي (القائمة العائمة ⇄ تابات الإدارة)
+     عنصران مشتركان ينتقلان بين الشاشات بدل أن يختفيا ويظهرا. تُسمّى فقط أثناء الانتقال. */
+  html[data-vt="page"] #view-public .tile-brand,
+  html[data-vt="page"] #view-login .login-404-bar,
+  html[data-vt="page"] #view-admin .admin-header { view-transition-name: top-card; }
+  html[data-vt="page"] #view-public .dock,
+  html[data-vt="page"] #view-admin .admin-tabs { view-transition-name: bottom-bar; }
+  html[data-vt="tab"] .admin-panel.active { view-transition-name: panel; }
+  /* العناصر المشتركة لا تُعيد حركة دخولها الخاصة؛ الانتقال هو الذي يحرّكها */
+  html.vt-api #view-public .tile-brand, html.vt-api #view-public .dock,
+  html.vt-api #view-login .login-404-bar, html.vt-api #view-admin .admin-header,
+  html.vt-api #view-admin .admin-tabs, html.vt-api .admin-panel.active { animation: none; }
+
+  html[data-vt="page"]::view-transition-old(root), html[data-vt="page"]::view-transition-new(root) {
+    animation-duration: .42s; animation-timing-function: ease-in-out;
+  }
+  html[data-vt="page"]::view-transition-group(top-card), html[data-vt="page"]::view-transition-group(bottom-bar) {
+    animation-duration: .62s; animation-timing-function: cubic-bezier(.2, 1, .3, 1);
+    overflow: clip; border-radius: 30px;
+  }
+  html[data-vt="page"]::view-transition-group(bottom-bar) { border-radius: 999px; }
+  html[data-vt="page"]::view-transition-old(top-card), html[data-vt="page"]::view-transition-new(top-card) {
+    height: 100%; object-fit: cover;
+  }
+  html[data-vt="page"]::view-transition-old(bottom-bar), html[data-vt="page"]::view-transition-new(bottom-bar) {
+    height: 100%; object-fit: fill;
+  }
+  /* تبديل تابات الإدارة: اللوحة فقط تنزلق وتتلاشى، والشريط يبقى حيّاً بعدسته */
+  html[data-vt="tab"]::view-transition-old(root) { display: none; }
+  html[data-vt="tab"]::view-transition-new(root) { animation: none; }
+  html[data-vt="tab"][data-vt-dir="fwd"]  { --vt-x: -30px; }
+  html[data-vt="tab"][data-vt-dir="back"] { --vt-x: 30px; }
+  html[data-vt="tab"]::view-transition-group(panel) { animation-duration: .4s; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+  html[data-vt="tab"]::view-transition-old(panel) { animation: vtPanelOut .22s ease both; mix-blend-mode: normal; }
+  html[data-vt="tab"]::view-transition-new(panel) { animation: vtPanelIn .46s cubic-bezier(.22, 1, .36, 1) both; mix-blend-mode: normal; }
+  @keyframes vtPanelOut { to { opacity: 0; transform: translateX(calc(var(--vt-x, 0px) * -.7)); } }
+  @keyframes vtPanelIn  { from { opacity: 0; transform: translateX(var(--vt-x, 0px)); } }
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  }
+
+  /* ═══════════════════════════════════════════════════════════════
+     ميزات متقدمة v3 — نابض حقيقي · إضاءة محيطة · كبسولة حيّة · شريط ذكي · وصول
+     ═══════════════════════════════════════════════════════════════ */
+
+  /* ── 7) فيزياء نابضة حقيقية: كل ما يستعمل --spring يرتدّ كنابض مخمَّد (ζ=0.62) بدل منحنى بيزيه ── */
+  @supports (transition-timing-function: linear(0, 1)) {
+    :root { --spring: linear(0, 0.0281, 0.1007, 0.202, 0.319, 0.4412, 0.5607, 0.6718, 0.7709, 0.8558, 0.9258, 0.9811, 1.0226, 1.0519, 1.0706, 1.0805, 1.0835, 1.0813, 1.0752, 1.0668, 1.0571, 1.0468, 1.0369, 1.0276, 1.0193, 1.0122, 1.0063, 1.0016, 0.9982, 0.9957, 0.9941, 0.9933, 0.993, 0.9932, 0.9937, 0.9944, 0.9952, 0.9961, 0.9969, 0.9977, 1); }
+  }
+
+  /* ── 8) إضاءة محيطة تتبع حالة المحل: مفتوح = لون العلامة · استراحة = ذهبي · مغلق = أحمر هادئ ── */
+  :root { --amb-rgb: var(--em-rgb); }
+  html[data-shop="break"]  { --amb-rgb: 200,169,110; }
+  html[data-shop="closed"] { --amb-rgb: 248,113,113; }
+  .bg-aurora i:nth-child(1) { transition: opacity 1.8s ease; }
+  .bg-aurora i.amb {
+    top: -38vmax; right: -34vmax; width: 82vmax; height: 82vmax; opacity: 0;
+    animation: auroraA 48s ease-in-out infinite alternate; transition: opacity 1.8s ease;
+  }
+  .bg-aurora i.amb-break  { background: radial-gradient(closest-side, rgba(200,169,110,.15), transparent 72%); }
+  .bg-aurora i.amb-closed { background: radial-gradient(closest-side, rgba(248,113,113,.13), transparent 72%); }
+  html[data-shop="break"] .bg-aurora i:nth-child(1), html[data-shop="closed"] .bg-aurora i:nth-child(1) { opacity: 0; }
+  html[data-shop="break"] .bg-aurora i.amb-break { opacity: 1; }
+  html[data-shop="closed"] .bg-aurora i.amb-closed { opacity: 1; }
+
+  /* ── 9) كبسولة حيّة (Dynamic Island): تظهر عند خروج بطاقة العلامة من الشاشة وتنبض عند تغيّر «يُحلق الآن» ── */
+  .live-cap {
+    --lc-shadow: inset 0 1px 0 rgba(255,255,255,.2), inset 0 0 0 1px rgba(255,255,255,.09), 0 14px 30px -12px rgba(0,0,0,.8);
+    position: fixed; z-index: 140; left: 0; right: 0; margin-inline: auto; width: max-content; max-width: calc(100% - 36px);
+    top: calc(env(safe-area-inset-top, 0px) + 10px);
+    display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 16px; border: 0; border-radius: 999px;
+    color: var(--text); font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    background: linear-gradient(155deg, rgba(34,40,36,.82), rgba(14,18,15,.86));
+    -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%);
+    box-shadow: var(--lc-shadow);
+    transform: translateY(-170%) scale(.86); opacity: 0; pointer-events: none;
+    transition: transform .6s var(--spring), opacity .25s ease;
+  }
+  .live-cap.show { transform: none; opacity: 1; pointer-events: auto; }
+  .live-cap.show:active { transform: scale(.95); transition-duration: .12s; }
+  .live-cap.pop { animation: lcPop .85s var(--spring); }
+  @keyframes lcPop {
+    0%   { transform: scale(.92); box-shadow: var(--lc-shadow), 0 0 0 0 rgba(var(--amb-rgb, var(--em-rgb)), .5); }
+    45%  { transform: scale(1.06); }
+    100% { transform: none; box-shadow: var(--lc-shadow), 0 0 0 14px rgba(var(--amb-rgb, var(--em-rgb)), 0); }
+  }
+  .lc-dot {
+    width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0;
+    background: rgb(var(--amb-rgb, var(--em-rgb)));
+    animation: lcPulse 2.4s ease-out infinite;
+  }
+  @keyframes lcPulse {
+    0%   { box-shadow: 0 0 0 0 rgba(var(--amb-rgb, var(--em-rgb)), .55); }
+    70%, 100% { box-shadow: 0 0 0 9px rgba(var(--amb-rgb, var(--em-rgb)), 0); }
+  }
+  .lc-name { max-width: min(46vw, 220px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lc-sep { width: 1px; height: 16px; background: rgba(255,255,255,.18); flex-shrink: 0; }
+  .lc-count { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; font-weight: 600; }
+  .lc-count b { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
+  html.lite .live-cap, html.native .live-cap { background: linear-gradient(155deg, #1b211d, #0e120f); }
+  html.lite .lc-dot, html.native .lc-dot { animation: none; }
+
+  /* ── 10) شريط ذكي: القائمة العائمة تنسحب عند النزول وتعود عند الصعود أو عند طرفَي الصفحة ── */
+  .dock.dock-away { transform: translateY(170%); opacity: 0; pointer-events: none; }
+
+  /* ── 11) تكيّف مع إعدادات الجهاز: شفافية أقل · تباين أعلى · ألوان إجبارية ── */
+  @media (prefers-reduced-transparency: reduce) {
+    *, *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+    .bg-aurora { display: none; }
+    .modal-box, .confirm-box, .splash-card, .dock, .admin-tabs, .live-cap { background: linear-gradient(160deg, #1d2420, #111513) !important; }
+    .modal-overlay::before, .confirm-overlay::before, #splash-overlay::before { background: rgba(3,5,4,.84); }
+  }
+  @media (prefers-contrast: more) {
+    :root {
+      --muted: #c4cfc8; --muted2: #aab7af; --border: rgba(255,255,255,.24); --border2: rgba(255,255,255,.34);
+      --rim: linear-gradient(150deg, rgba(255,255,255,.72), rgba(255,255,255,.24) 40%, rgba(255,255,255,.2) 62%, rgba(255,255,255,.56));
+    }
+    .bg-aurora { display: none; }
+  }
+  @media (forced-colors: active) {
+    .bg-aurora, .sk-tile::after { display: none; }
+    .dock, .admin-tabs, .modal-box, .confirm-box, .splash-card, .live-cap { border: 1px solid CanvasText; }
+  }
 </style>
 </head>
 <body>
+<div class="bg-aurora" aria-hidden="true"><i></i><i></i><i></i><i class="amb amb-break"></i><i class="amb amb-closed"></i></div>
 <div class="app">
 
-  <div class="spinner-wrap" id="spinner"><div class="spinner"></div></div>
+  <div class="spinner-wrap" id="spinner" role="status" aria-label="جارٍ التحميل">
+    <!-- Skeleton Loading: يحاكي هيكل الصفحة العامة حتى تصل بيانات القائمة -->
+    <div class="sk-bento" aria-hidden="true">
+      <div class="sk-tile sk-brand"><i class="sk sk-logo"></i><div class="sk-col"><i class="sk sk-title"></i><i class="sk sk-sub"></i><i class="sk sk-pill"></i></div></div>
+      <div class="sk-tile sk-hero"><i class="sk sk-label"></i><i class="sk sk-name"></i><i class="sk sk-pill"></i></div>
+      <div class="sk-tile sk-list"><div class="sk-row"><i class="sk sk-num"></i><div class="sk-col"><i class="sk sk-line"></i><i class="sk sk-line sk-short"></i></div><i class="sk sk-badge"></i></div><div class="sk-row"><i class="sk sk-num"></i><div class="sk-col"><i class="sk sk-line"></i><i class="sk sk-line sk-short"></i></div><i class="sk sk-badge"></i></div><div class="sk-row"><i class="sk sk-num"></i><div class="sk-col"><i class="sk sk-line"></i><i class="sk sk-line sk-short"></i></div><i class="sk sk-badge"></i></div><div class="sk-row"><i class="sk sk-num"></i><div class="sk-col"><i class="sk sk-line"></i><i class="sk sk-line sk-short"></i></div><i class="sk sk-badge"></i></div></div>
+      <div class="sk-tile sk-cta"><i class="sk"></i></div>
+    </div>
+    <div class="sk-dock" aria-hidden="true"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div>
+  </div>
 
   <!-- QR MODAL -->
   <div class="modal-overlay hidden" id="qr-modal" onclick="if(event.target===this&&Date.now()-(window._qrT||0)>450)closeQR()">
@@ -1693,6 +2001,13 @@
     </main>
 
     <!-- قائمة عائمة: Liquid Glass -->
+    <!-- كبسولة حيّة (Dynamic Island): «يُحلق الآن» + عدد المنتظرين أثناء التمرير -->
+    <button class="live-cap empty" id="live-cap" type="button" tabindex="-1" aria-hidden="true">
+      <span class="lc-dot"></span>
+      <span class="lc-name" id="lc-name"></span>
+      <span class="lc-sep"></span>
+      <span class="lc-count"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><b id="lc-num">0</b></span>
+    </button>
     <nav class="dock" id="public-dock" aria-label="التنقل السريع">
       <span class="dock-lens" aria-hidden="true"></span>
       <button class="dock-btn active" data-dock="queue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg><span>القائمة</span></button>
@@ -1793,6 +2108,7 @@
           <div>
             <div class="look-title">الدخول بالبصمة</div>
             <div class="look-hint">بعد إدخال كلمة السر مرة واحدة، تفتح اللوحة بالبصمة بدل كلمة السر ما دام التطبيق شغّالاً.</div>
+            <div class="look-hint" id="bio-why" style="display:none;color:var(--red)"></div>
           </div>
           <button class="switch" id="bio-toggle" role="switch" aria-checked="false" aria-label="الدخول بالبصمة"></button>
         </div>
@@ -2755,19 +3071,29 @@ function setSessionUnlocked(v) {
 var BIO_KEY = 'bt_bio_id', BIO_OFF = 'bt_bio_off', _bioFailed = false;
 function _b64e(buf) { var b=new Uint8Array(buf), s=''; for (var i=0;i<b.length;i++) s+=String.fromCharCode(b[i]); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
 function _b64d(str) { str=str.replace(/-/g,'+').replace(/_/g,'/'); while (str.length%4) str+='='; var s=atob(str), b=new Uint8Array(s.length); for (var i=0;i<s.length;i++) b[i]=s.charCodeAt(i); return b; }
-// ── التطبيق (Capacitor): بصمة أندرويد الأصلية عبر إضافة BiometricAuth ──
-var _nb = null;
+// ── التطبيق (Capacitor): بصمة أندرويد الأصلية ──
+// الصفحة تعمل بلا مُجمِّع (bundler)، فتظهر الإضافة في Capacitor.Plugins باسمها الأصلي لا باسم مكتبة JS:
+//   @aparajita/capacitor-biometric-auth → BiometricAuthNative  (checkBiometry / internalAuthenticate)
+//   @capgo/capacitor-native-biometric   → NativeBiometric      (isAvailable / verifyIdentity)
+// (الكود القديم كان يبحث عن BiometricAuth فلا يجدها، فتختفي بطاقة البصمة في التطبيق)
+var _nb = null, _bioWhy = '';
 function nativeBio() {
   if (_nb) return _nb;
   try {
     if (!IS_NATIVE || !window.Capacitor) return null;
-    if (window.Capacitor.isPluginAvailable && !window.Capacitor.isPluginAvailable('BiometricAuth')) return null;
-    _nb = (window.Capacitor.Plugins && window.Capacitor.Plugins.BiometricAuth) || window.Capacitor.registerPlugin('BiometricAuth');
+    var P = window.Capacitor.Plugins || {};
+    var A = P.BiometricAuthNative, B = P.BiometricAuth, N = P.NativeBiometric;
+    if (A) _nb = { check: function () { return A.checkBiometry(); }, ask: function (o) { return A.internalAuthenticate(o); } };
+    else if (B) _nb = { check: function () { return B.checkBiometry(); }, ask: function (o) { return B.authenticate(o); } };
+    else if (N) _nb = {
+      check: function () { return N.isAvailable({ useFallback: false }); },
+      ask: function (o) { return N.verifyIdentity({ reason: o.reason, title: o.androidTitle, subtitle: o.androidSubtitle, negativeButtonText: o.cancelTitle }); }
+    };
   } catch(e) { _nb = null; }
   return _nb;
 }
 function nativeBioAsk() {
-  return nativeBio().authenticate({
+  return nativeBio().ask({
     reason: 'تأكيد الهوية للدخول للوحة التحكم',
     cancelTitle: 'إلغاء',
     allowDeviceCredential: false,
@@ -2780,13 +3106,16 @@ async function bioSupported() {
   try {
     if (IS_NATIVE) {                       // داخل التطبيق: البصمة الأصلية فقط
       var nb = nativeBio();
-      if (!nb) return false;
-      var r = await nb.checkBiometry();
-      return !!(r && r.isAvailable);
+      if (!nb) { _bioWhy = 'إضافة البصمة غير موجودة في نسخة التطبيق هذه.'; return false; }
+      var r = await nb.check();
+      if (r && r.isAvailable) { _bioWhy = ''; return true; }
+      var code = String((r && (r.code || r.errorCode)) || '');
+      _bioWhy = /enrol|^3$/i.test(code) ? 'سجّل بصمتك في إعدادات الهاتف أولاً.' : 'البصمة غير متاحة على هذا الهاتف.';
+      return false;
     }
     if (!window.PublicKeyCredential || !navigator.credentials || !window.isSecureContext) return false;
     return !!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable());
-  } catch(e) { return false; }
+  } catch(e) { _bioWhy = 'تعذّر فحص البصمة على هذا الهاتف.'; return false; }
 }
 function bioRegistered() { try { return !!localStorage.getItem(BIO_KEY); } catch(e) { return false; } }
 async function bioRegister() {
@@ -2832,8 +3161,11 @@ async function updateBioUI() {
   var ctl = document.getElementById('bio-ctl'), tg = document.getElementById('bio-toggle');
   if (!ctl || !tg) return;
   var ok = await bioSupported();
-  ctl.style.display = ok ? '' : 'none';
-  var on = bioRegistered();
+  ctl.style.display = (ok || IS_NATIVE) ? '' : 'none';
+  tg.disabled = !ok; tg.style.opacity = ok ? '' : '.4';
+  var why = document.getElementById('bio-why');
+  if (why) { why.textContent = ok ? '' : _bioWhy; why.style.display = (!ok && _bioWhy) ? '' : 'none'; }
+  var on = ok && bioRegistered();
   tg.classList.toggle('on', on); tg.setAttribute('aria-checked', on ? 'true' : 'false');
 }
 async function toggleBio() {
@@ -4249,6 +4581,10 @@ function clearSearch() {
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var isLite = function () { return root.classList.contains('lite') || root.classList.contains('native'); };
   var $      = function (id) { return document.getElementById(id); };
+  // View Transitions API: تُفعَّل فقط حيث تدعمها الشاشة ولا يكون الجهاز في وضع lite/native (هناك يبقى التلاشي القديم)
+  var canVT = typeof document.startViewTransition === 'function' && !reduce && !root.classList.contains('lite') && !root.classList.contains('native');
+  if (canVT) root.classList.add('vt-api');
+  if (!reduce && !root.classList.contains('lite') && !root.classList.contains('native') && !root.classList.contains('mid')) root.classList.add('fx-full');
 
   // ── الإضاءة المحيطة (تُستعمل في Specular وتُستدعى من أماكن أخرى) ──
   var GLASS = '.tile,.hero-card,.queue-list-wrap,.more-waiting,.s-item,.dock,.admin-tabs,' +
@@ -4280,10 +4616,30 @@ function clearSearch() {
     return 'view-admin';
   }
   // الشاشة الحالية تتمّوه وتتلاشى (230ms) ثم تُبدَّل؛ الدخول يتولاه CSS تلقائياً. آخر طلب يلغي ما قبله.
+  // ── View Transitions API + Shared Element ──
+  // CSS يسمّي العناصر المشتركة (البطاقة العلوية / الشريط السفلي / اللوحة) فقط أثناء الانتقال عبر data-vt
+  var vtLive = null;
+  function vtClear() { root.removeAttribute('data-vt'); root.removeAttribute('data-vt-route'); root.removeAttribute('data-vt-dir'); }
+  function runVT(type, fn, route, dir) {
+    try {
+      if (vtLive) { try { vtLive.skipTransition(); } catch (e) {} }
+      root.setAttribute('data-vt', type);
+      if (route) root.setAttribute('data-vt-route', route); else root.removeAttribute('data-vt-route');
+      if (dir) root.setAttribute('data-vt-dir', dir); else root.removeAttribute('data-vt-dir');
+      var t = document.startViewTransition(function () { fn(); });
+      vtLive = t;
+      var done = function () { if (vtLive === t) { vtLive = null; vtClear(); } scheduleLight(); };
+      t.finished.then(done, done);
+      t.ready.catch(function () {});
+      t.updateCallbackDone.catch(function () {});
+      return true;
+    } catch (e) { vtLive = null; vtClear(); return false; }
+  }
   function vtSwap(toId, fn) {
     if (vtEl) { clearTimeout(vtTimer); vtEl.classList.remove('vt-leaving'); vtEl = null; }
     var from = curView();
     if (reduce || from === toId) { fn(); scheduleLight(); return; }
+    if (canVT && !document.hidden && runVT('page', fn, from + '>' + toId)) return;   // الانتقال الحديث، وإلا يكمل التلاشي القديم أدناه
     vtEl = $(from);
     vtEl.classList.add('vt-leaving');
     vtTimer = setTimeout(function () {
@@ -4300,6 +4656,14 @@ function clearSearch() {
     v._dt = setTimeout(function () { v.classList.remove('vt-dyn'); }, 1100);
   }
   var _showPublic = showPublic, _showLogin = showLogin, _showAdmin = showAdmin, _enterSplash = enterSplash;
+  // تبديل تابات الإدارة: اللوحة تنزلق من جهة التاب الجديد (RTL: التالي إلى اليسار) والشريط وعدسته يبقيان حيّين
+  var _satLens = switchAdminTab, TAB_ORDER = ['queue', 'status', 'look', 'money'];
+  switchAdminTab = function (tab) {
+    var cur = document.querySelector('.admin-panel.active'), curTab = cur ? cur.id.replace('panel-', '') : '';
+    if (!canVT || document.hidden || !curTab || curTab === tab) return _satLens(tab);
+    var dir = TAB_ORDER.indexOf(tab) > TAB_ORDER.indexOf(curTab) ? 'fwd' : 'back';
+    if (!runVT('tab', function () { _satLens(tab); }, '', dir)) _satLens(tab);
+  };
   showPublic  = function () { vtSwap('view-public', function () { _showPublic(); vtDyn(); }); };
   showLogin   = function () { vtSwap('view-login', _showLogin); };
   showAdmin   = function () { vtSwap('view-admin', _showAdmin); };
@@ -4499,7 +4863,13 @@ function clearSearch() {
     var rows = wrap.querySelectorAll('.queue-row');
     if (hero && top[0]) hero.dataset.k = top[0].key;
     [].forEach.call(rows, function (row, i) { if (top[i + 1]) row.dataset.k = top[i + 1].key; });
-    if (!snap || reduce || document.hidden) return;
+    if (reduce || document.hidden) return;
+    var pv = $('view-public');
+    if (!snap) {                                            // أول رسم: كل الصفوف جديدة وتدخل بتتابع (بدل ظهورها دفعة واحدة)
+      if (!pv || pv.style.display === 'none') return;
+      snap = { rows: {}, n: 0 };
+    }
+    var stagBase = pv && pv.classList.contains('vt-dyn') ? 300 : 0, stagN = 0;   // انتظر دخول البطاقة نفسها أولاً
 
     var blurPx = isLite() ? 0 : 4, ease = 'cubic-bezier(.22,1,.36,1)';
     // الاسم الأول الجديد كان في صفّ الانتظار ← يتحوّل (morph) إلى البطاقة الكبيرة
@@ -4528,7 +4898,7 @@ function clearSearch() {
           blurPx ? { opacity: 0, transform: 'translateY(12px) scale(.97)', filter: 'blur(' + (blurPx * 2) + 'px)' }
                  : { opacity: 0, transform: 'translateY(12px) scale(.97)' },
           blurPx ? { opacity: 1, transform: 'none', filter: 'blur(0px)' } : { opacity: 1, transform: 'none' }
-        ], { duration: 520, easing: ease });
+        ], { duration: 560, easing: ease, delay: stagBase + Math.min(stagN++, 6) * 55, fill: 'backwards' });
       }
     });
   }
@@ -4541,8 +4911,158 @@ function clearSearch() {
     scheduleLight();
   };
 
+  // ب-2) قائمة الإدارة: الصفوف تنزلق إلى مواضعها بدل أن تومض كلها مع كل تحديث، والجديد يدخل بتتابع
+  function adminSnap() {
+    var list = $('admin-list');
+    if (!list || !list.offsetParent) return null;           // اللوحة مخفية: لا قياس
+    var m = {}, n = 0;
+    [].forEach.call(list.children, function (li) { var k = li.getAttribute('data-key'); if (k) { m[k] = li.getBoundingClientRect().top; n++; } });
+    return n ? m : null;
+  }
+  function adminPlay(snap) {
+    var list = $('admin-list');
+    if (!list || !list.offsetParent || !list.animate) return;
+    var ease = 'cubic-bezier(.22,1,.36,1)', ni = 0;
+    [].forEach.call(list.children, function (li) {
+      var k = li.getAttribute('data-key');
+      li.style.animation = 'none';                          // rowIn كانت تُعيد وميض كل الصفوف مع كل تحديث
+      if (snap && snap.hasOwnProperty(k)) {
+        var dy = snap[k] - li.getBoundingClientRect().top;
+        if (Math.abs(dy) > 1) li.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], { duration: 480, easing: ease });
+      } else {
+        li.animate([{ opacity: 0, transform: 'translateY(14px) scale(.97)' }, { opacity: 1, transform: 'none' }],
+                   { duration: 520, easing: ease, delay: Math.min(ni++, 7) * 45, fill: 'backwards' });
+      }
+    });
+  }
+  var _raFlip = renderAdmin;
+  renderAdmin = function () {
+    var snap = null;
+    if (!reduce) { try { snap = adminSnap(); } catch (e) {} }
+    var out = _raFlip.apply(this, arguments);
+    if (!reduce) { try { adminPlay(snap); } catch (e) {} }
+    return out;
+  };
+
   scheduleLight();
 })();
+
+// ═══════════════════════════════════════════════════════════════
+// ميزات متقدمة v3: إضاءة محيطة · كبسولة حيّة · شريط ذكي · سحب بين التابات
+// ═══════════════════════════════════════════════════════════════
+(function () {
+  var root = document.documentElement;
+  var $ = function (id) { return document.getElementById(id); };
+  var reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var raf = window.requestAnimationFrame ? function (f) { return window.requestAnimationFrame(f); } : function (f) { return setTimeout(f, 16); };
+  var pv = $('view-public');
+  function pubVisible() { return !!pv && pv.style.display !== 'none'; }
+
+  // ١) إضاءة محيطة: حالة المحل تلوّن الشفق وشعاع الحافة والنقطة الحيّة (open / break / closed)
+  (function () {
+    var bar = $('public-status-bar');
+    function sync() {
+      var c = bar ? String(bar.className || '').trim() : '';
+      if (c === 'open' || c === 'break' || c === 'closed') root.setAttribute('data-shop', c);
+    }
+    if (bar && window.MutationObserver) new MutationObserver(sync).observe(bar, { attributes: true, attributeFilter: ['class'] });
+    sync();
+  })();
+
+  // ٢) كبسولة حيّة: «يُحلق الآن» وعدد المنتظرين تبقى أمامك أثناء التمرير
+  var cap = $('live-cap'), capName = $('lc-name'), capNum = $('lc-num'), brand = document.querySelector('.tile-brand');
+  var capPrev = null, capTick = false;
+  function capSync() {
+    if (!cap || !brand) return;
+    var on = pubVisible() && !cap.classList.contains('empty') && brand.getBoundingClientRect().bottom < 36;
+    cap.classList.toggle('show', on);
+    cap.setAttribute('aria-hidden', on ? 'false' : 'true');
+    cap.setAttribute('tabindex', on ? '0' : '-1');
+  }
+  function capUpdate() {
+    if (!cap) return;
+    var q = (typeof queue !== 'undefined' && queue) ? queue : [];
+    var name = q.length ? String(q[0].name || '') : '';
+    var waiting = Math.max(0, q.length - 1);
+    if (capName && capName.textContent !== name) capName.textContent = name;
+    if (capNum && capNum.textContent !== String(waiting)) capNum.textContent = waiting;
+    cap.setAttribute('aria-label', 'يُحلق الآن ' + name + '، ' + waiting + ' في الانتظار. اضغط للعودة إلى الأعلى');
+    cap.classList.toggle('empty', !q.length);
+    if (capPrev !== null && name && name !== capPrev && !reduce) {   // تغيّر «يُحلق الآن»: نبضة
+      cap.classList.remove('pop'); void cap.offsetWidth; cap.classList.add('pop');
+    }
+    capPrev = name;
+    capSync();
+  }
+  if (cap) {
+    cap.addEventListener('animationend', function (e) { if (e.animationName === 'lcPop') cap.classList.remove('pop'); });
+    cap.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
+    var capSched = function () { if (!capTick) { capTick = true; raf(function () { capTick = false; capSync(); }); } };
+    window.addEventListener('scroll', capSched, { passive: true });
+    window.addEventListener('resize', capSched);
+    if (pv && window.MutationObserver) new MutationObserver(capSched).observe(pv, { attributes: true, attributeFilter: ['style', 'class'] });
+    var _rplCap = renderPublicList;
+    renderPublicList = function () {
+      var out = _rplCap.apply(this, arguments);
+      try { capUpdate(); } catch (e) {}
+      return out;
+    };
+    try { capUpdate(); } catch (e) {}
+  }
+
+  // ٣) شريط ذكي: القائمة العائمة تنسحب عند النزول وتعود عند أول صعود أو عند طرفَي الصفحة
+  (function () {
+    var dock = $('public-dock');
+    if (!dock) return;
+    var lastY = window.pageYOffset || 0, acc = 0, tick = false;
+    function away(on) { if (dock.classList.contains('dock-away') !== on) dock.classList.toggle('dock-away', on); }
+    function run() {
+      tick = false;
+      if (!pubVisible()) { away(false); return; }
+      var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+      var dy = y - lastY; lastY = y;
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      if (y <= 48 || y >= max - 48) { acc = 0; away(false); return; }
+      if (dy === 0) return;
+      if ((acc > 0) !== (dy > 0)) acc = 0;                  // تغيّر الاتجاه: ابدأ العدّ من جديد
+      acc += dy;
+      if (acc > 36) away(true); else if (acc < -16) away(false);
+    }
+    window.addEventListener('scroll', function () { if (!tick) { tick = true; raf(run); } }, { passive: true });
+  })();
+
+  // ٤) سحب أفقي بين تابات الإدارة (RTL: من اليسار إلى اليمين = التاب التالي). الانتقال نفسه ينزلق عبر View Transitions
+  (function () {
+    var av = $('view-admin');
+    if (!av) return;
+    var ORDER = ['queue', 'status', 'look', 'money'];
+    var sx = 0, sy = 0, t0 = 0, on = false;
+    function blocked(el) {
+      if (!el || !el.closest) return true;
+      if (el.closest('input, textarea, select, button, a, label, canvas, [contenteditable], .admin-tabs, .admin-header, .modal-overlay, .confirm-overlay, .swatches, .wheel-area, .drag-handle, .rm-panel')) return true;
+      for (var n = el; n && n !== av; n = n.parentElement) {   // لا نعترض تمريراً أفقياً حقيقياً
+        if (n.scrollWidth > n.clientWidth + 2) { var ox = getComputedStyle(n).overflowX; if (ox === 'auto' || ox === 'scroll') return true; }
+      }
+      return false;
+    }
+    av.addEventListener('touchstart', function (e) {
+      on = false;
+      if (e.touches.length !== 1 || !av.classList.contains('show') || blocked(e.target)) return;
+      var t = e.touches[0]; sx = t.clientX; sy = t.clientY; t0 = Date.now(); on = true;
+    }, { passive: true });
+    av.addEventListener('touchend', function (e) {
+      if (!on) return; on = false;
+      var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Date.now() - t0 > 650 || Math.abs(dx) < 72 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
+      var cur = document.querySelector('.admin-panel.active'), i = ORDER.indexOf(cur ? cur.id.replace('panel-', '') : '');
+      var n = i + (dx > 0 ? 1 : -1);
+      if (i < 0 || n < 0 || n >= ORDER.length) return;
+      switchAdminTab(ORDER[n]);
+    }, { passive: true });
+    av.addEventListener('touchcancel', function () { on = false; }, { passive: true });
+  })();
+})();
+
 
 // ── تسجيل الزبائن لأسمائهم بأنفسهم (يتحكم به الحلاق من لوحة «حالة المحل») ──
 function _selfKey() { try { return localStorage.getItem('bt_self') || ''; } catch (e) { return ''; } }
@@ -4658,8 +5178,12 @@ function initMoney() {
   if (!_mBound) {
     _mBound = true;
     _mSel = _mk(_dayKey());
-    statsRef.child('days').on('value', function (s) { _mDays = s.val() || {}; renderMoney(); });
-    db.ref('adminData/income').on('value', function (s) { _mInc = s.val() || {}; renderMoney(); });
+    // Skeleton: أرقام وقوائم هيكلية إلى أن تصل أول بيانات (وتنتهي تلقائياً بعد 6 ثوانٍ كحدٍّ أقصى)
+    var _pm = document.getElementById('panel-money'), _g1 = false, _g2 = false;
+    function _mReady() { if (_g1 && _g2 && _pm) _pm.classList.remove('is-loading'); }
+    if (_pm) { _pm.classList.add('is-loading'); setTimeout(function () { _pm.classList.remove('is-loading'); }, 6000); }
+    statsRef.child('days').on('value', function (s) { _mDays = s.val() || {}; renderMoney(); _g1 = true; _mReady(); });
+    db.ref('adminData/income').on('value', function (s) { _mInc = s.val() || {}; renderMoney(); _g2 = true; _mReady(); });
     setInterval(function () { if (document.getElementById('panel-money').classList.contains('active')) renderMoney(); }, 60000);
   }
   bindLedger(_mSel);
