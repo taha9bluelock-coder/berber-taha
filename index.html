@@ -629,6 +629,8 @@
   .del-btn:hover, .del-btn:active { color: var(--red); background: rgba(248,113,113,.12); }
   .del-btn:active { transform: scale(.85); transition-duration: .12s; }
   @media (pointer: coarse) { .drag-handle { display: none; } }
+  /* مع SortableJS يعمل السحب باللمس: نُظهر المقبض ونكبّره ليسهل الإمساك به */
+  @media (pointer: coarse) { .has-sortable .drag-handle { display: inline-block; font-size: 22px; padding: 8px 6px; touch-action: none; } }
 
   /* لوحة حالة المحل */
   .status-panel-wrap { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 0; }
@@ -2236,6 +2238,8 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-messaging-compat.js"></script>
+<!-- SortableJS: سحب الدور بالإصبع على الهاتف -->
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15/Sortable.min.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 
 <script>
@@ -2553,6 +2557,19 @@ function updateStats() {
   if(e2) e2.textContent = totalServed;
 }
 
+// ── ودجت الشاشة الرئيسية (أندرويد): عدد المنتظرين ومن عليه الدور الآن ──
+var _wLast = '';
+function pushWidget() {
+  try {
+    var N = IS_NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins.BTNative;
+    if (!N || !N.updateWidget) return;
+    var d = { count: String(queue.length), line: queue.length ? 'الآن: ' + queue[0].name : 'لا أحد في الانتظار' };
+    var k = d.count + '|' + d.line;
+    if (k === _wLast) return;
+    _wLast = k;
+    N.updateWidget(d);
+  } catch (e) {}
+}
 // ── FIREBASE LIVE LISTENER ───────────────────────
 var _queueLoaded = false;
 qRef.on('value', function(snap) {
@@ -2569,6 +2586,7 @@ qRef.on('value', function(snap) {
   _queueLoaded = true;
   renderPublic();
   if (isAdmin) { renderAdmin(); scheduleDispatch(); }
+  pushWidget();
   document.getElementById('spinner').classList.add('hidden');
 });
 
@@ -2801,6 +2819,34 @@ function renderAdmin() {
 // ── DRAG & DROP ───────────────────────────────────
 var dragSrcKey = null;
 function setupDragDrop() {
+  // الهاتف: سحب HTML5 لا يعمل باللمس، فنستعمل SortableJS إن تحمّلت (مرة واحدة على القائمة)
+  var list = document.getElementById('admin-list');
+  if (window.Sortable && list) {
+    if (!list._sortable) {
+      document.documentElement.classList.add('has-sortable');
+      list._sortable = Sortable.create(list, {
+        handle: '.drag-handle', draggable: '.admin-item', animation: 180,
+        ghostClass: 'drag-over', chosenClass: 'dragging',
+        onStart: function () {
+          try {
+            var H = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
+            if (H && H.impact) H.impact({ style: 'MEDIUM' }); else if (navigator.vibrate) navigator.vibrate(12);
+          } catch (e) {}
+        },
+        onEnd: function (ev) {
+          var from = ev.oldDraggableIndex, to = ev.newDraggableIndex;
+          if (from === to || from == null || to == null) return;
+          var reordered = queue.slice(), moved = reordered.splice(from, 1)[0];
+          if (!moved) return;
+          reordered.splice(to, 0, moved);
+          var now = serverNow(), updates = {};
+          reordered.forEach(function (p, i) { updates['queue/' + p.key + '/order'] = now + i; });
+          db.ref().update(updates);
+        }
+      });
+    }
+    return;
+  }
   document.querySelectorAll('.admin-item').forEach(function(item) {
     item.addEventListener('dragstart', function(e) {
       dragSrcKey = this.dataset.key;

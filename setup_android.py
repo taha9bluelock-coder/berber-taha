@@ -418,6 +418,18 @@ public class BTNativePlugin extends Plugin {
         openDetails();
         call.resolve();
     }
+
+    // الودجت: يحفظ آخر حالة للدور ثم يحدّث كل نسخ الودجت على الشاشة الرئيسية
+    @PluginMethod
+    public void updateWidget(PluginCall call) {
+        Context c = getContext();
+        c.getSharedPreferences("bt_widget", Context.MODE_PRIVATE).edit()
+            .putString("count", call.getString("count", "0"))
+            .putString("line", call.getString("line", ""))
+            .apply();
+        BTWidget.refresh(c);
+        call.resolve();
+    }
 }
 """
 try:
@@ -462,6 +474,91 @@ with wave.open(f"{RES}/raw/ring.wav", "wb") as wf:
     wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(RATE)
     wf.writeframes(struct.pack("<%dh" % len(samples), *samples))
 print("ring.wav created")
+
+# ---- home-screen widget: waiting count + current customer (fed by the app via BTNative.updateWidget) ----
+W_JAVA = """package __PKG__;
+
+import android.app.PendingIntent;
+import android.appwidget.AppWidgetManager;
+import android.appwidget.AppWidgetProvider;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.widget.RemoteViews;
+
+public class BTWidget extends AppWidgetProvider {
+    @Override
+    public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
+        for (int id : ids) m.updateAppWidget(id, build(c));
+    }
+
+    static RemoteViews build(Context c) {
+        SharedPreferences p = c.getSharedPreferences("bt_widget", Context.MODE_PRIVATE);
+        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.bt_widget);
+        v.setTextViewText(R.id.w_count, p.getString("count", "0"));
+        v.setTextViewText(R.id.w_line, p.getString("line", ""));
+        Intent i = new Intent(c, MainActivity.class);
+        v.setOnClickPendingIntent(R.id.w_root, PendingIntent.getActivity(c, 0, i,
+            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+        return v;
+    }
+
+    static void refresh(Context c) {
+        AppWidgetManager m = AppWidgetManager.getInstance(c);
+        for (int id : m.getAppWidgetIds(new ComponentName(c, BTWidget.class))) m.updateAppWidget(id, build(c));
+    }
+}
+"""
+W_LAYOUT = """<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:gravity="center" android:padding="12dp"
+    android:background="@drawable/bt_widget_bg">
+    <TextView android:id="@+id/w_count" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="0" android:textColor="#E3F56B" android:textSize="36sp" android:textStyle="bold" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="في الانتظار" android:textColor="#B3FFFFFF" android:textSize="13sp" />
+    <TextView android:id="@+id/w_line" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="6dp" android:textColor="#FFFFFF" android:textSize="14sp"
+        android:maxLines="1" android:ellipsize="end" />
+</LinearLayout>
+"""
+W_BG = """<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:startColor="#E6232D16" android:endColor="#E60A0F0B" android:angle="270" />
+    <corners android:radius="26dp" />
+    <stroke android:width="1dp" android:color="#55E3F56B" />
+</shape>
+"""
+W_INFO = """<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="110dp" android:minHeight="110dp"
+    android:targetCellWidth="2" android:targetCellHeight="2"
+    android:resizeMode="horizontal|vertical" android:updatePeriodMillis="0"
+    android:initialLayout="@layout/bt_widget" android:previewLayout="@layout/bt_widget"
+    android:widgetCategory="home_screen" />
+"""
+W_RECEIVER = """    <receiver android:name=".BTWidget" android:exported="false" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/bt_widget_info" />
+        </receiver>
+    </application>"""
+try:
+    for mf in glob.glob("android/app/src/main/java/**/MainActivity.java", recursive=True):
+        pkg = re.search(r"^package\s+([\w.]+);", open(mf, encoding="utf-8").read(), re.M).group(1)
+        open(os.path.join(os.path.dirname(mf), "BTWidget.java"), "w", encoding="utf-8").write(W_JAVA.replace("__PKG__", pkg))
+    for d, name, body in (("layout", "bt_widget.xml", W_LAYOUT), ("drawable", "bt_widget_bg.xml", W_BG), ("xml", "bt_widget_info.xml", W_INFO)):
+        os.makedirs(f"{RES}/{d}", exist_ok=True)
+        open(f"{RES}/{d}/{name}", "w", encoding="utf-8").write(body)
+    s3 = open(mp, encoding="utf-8").read()
+    if "BTWidget" not in s3:
+        open(mp, "w", encoding="utf-8").write(s3.replace("</application>", W_RECEIVER, 1))
+    print("home-screen widget added")
+except Exception as e:
+    print("widget skipped:", e)
 
 # Firebase push config (optional)
 if os.path.exists("google-services.json"):
